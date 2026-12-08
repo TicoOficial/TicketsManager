@@ -1,0 +1,56 @@
+$nomention
+$var[systemsCount;0]
+$if[$getServerVar[ticketsManagerBytico.oficial;$guildID]!=]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]]
+
+$var[systemsCount;$jsonArrayCount[stId]]
+
+$var[tico;0]
+$eval[$repeatMessage[$var[systemsCount];
+$$c[]jsonParse[$$c[]getUserVar[ticketsManagerBytico.oficial\;$$c[]botID\;$$c[]getServerVar[ticketsManagerBytico.oficial\;$$c[]guildID\]\]\]
+
+$$c[]var[id\;$$c[]json[stId\;$$c[]var[tico\]\]\]
+
+$$c[]jsonParse[$$c[]getUserVar[ticketsManagerBytico.oficial\;$$c[]botID\;$$c[]var[id\]\]\]
+
+$$c[]var[systems\;$$c[]var[systems\]
+`ID: $$c[]sum[$$c[]var[tico\]\;1\]`
+**Nombre:** $$c[]json[systemName\]\]
+
+$$c[]var[tico\;$$c[]sum[$$c[]var[tico\]\;1\]\]
+]]
+$endif
+$if[$var[systems]==]
+$var[systems;No hay sistemas de tickets]
+$endif
+$addContainer[tmV1AdmSystems-createTicket;6e00ff]
+$addTextDisplay[## 📌 Administración de sistemas de tickets;tmV1AdmSystems-createTicket]
+$addTextDisplay[**Sistemas de tickets del servidor: $var[systemsCount]/5**;tmV1AdmSystems-createTicket]
+
+$addTextDisplay[$trimSpace[$var[systems]];tmV1AdmSystems-createTicket]
+$addSeparator[true;small;tmV1AdmSystems-createTicket]
+
+$if[$var[systemsCount]>0]
+$addActionRow[tmV1AdmSystems-configSystemTicket;tmV1AdmSystems-createTicket]
+$addStringSelect[tmV1AdmSystems-menuConfigSystemTicket;⚙️ Configurar Sistema de ticket;0;1;;tmV1AdmSystems-configSystemTicket]
+
+$var[tico;0]
+$eval[$repeatMessage[$var[systemsCount];
+
+$$c[]jsonParse[$$c[]getUserVar[ticketsManagerBytico.oficial\;$$c[]botID\;$$c[]getServerVar[ticketsManagerBytico.oficial\;$$c[]guildID\]\]\]
+
+$$c[]var[id\;$$c[]json[stId\;$$c[]var[tico\]\]\]
+
+$$c[]jsonParse[$$c[]getUserVar[ticketsManagerBytico.oficial\;$$c[]botID\;$$c[]var[id\]\]\]
+
+$$c[]addStringSelectOption[$$c[]json[systemName\]\;$$c[]sum[$$c[]var[tico\]\;1\]-$$c[]var[id\]\;\;\;\;tmV1AdmSystems-menuConfigSystemTicket\]
+
+
+$$c[]var[tico\;$$c[]sum[$$c[]var[tico\]\;1\]\]
+]]
+
+$endif
+
+$addActionRow[tmV1AdmSystems-actionCreateTicket;tmV1AdmSystems-createTicket]
+$addButtonCV2[tmV1AdmSystems-btnCreateSystemTicket;Crear nuevo sistema;secondary;$if[$var[systemsCount]>4]true$elsefalse$endif;; tmV1AdmSystems-actionCreateTicket]
+$addButtonCV2[tmV1AdmSystems-btnDeleteSystemTicket;Eliminar Sistema;danger;$if[$var[systemsCount]<1]true$elsefalse$endif;; tmV1AdmSystems-actionCreateTicket]
