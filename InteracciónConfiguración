@@ -155,12 +155,6 @@ $c[----------------------------]
 $elseif[$var[configOption]==preferences]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idPreferences]]]
 
-$if[$inputValues[tkmConfig-menuReasonOpenTicket;,]!=]
-$var[reasonOptenTicket;$inputValues[tkmConfig-menuReasonOpenTicket;,]]
-
-$jsonSetString[reasonOpenTicket;$var[reasonOptenTicket]]
-$endif
-
 $if[$inputValues[tkmConfig-menuReasonClosedTicket;,]!=]
 $var[reasonClosedTicket;$inputValues[tkmConfig-menuReasonClosedTicket;,]]
 
@@ -181,6 +175,44 @@ $endif
 
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idPreferences]]
 
+
+$c[----------------------------]
+$c[CONFIGURACIÓN DE FORMULARIO]
+$c[----------------------------]
+
+$elseif[$var[configOption]==form]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idPreferences]]]
+
+$var[action;$inputValues[menuForm;,]]
+$textSplit[$var[action];-]
+$if[$var[action]==clearQuestions]
+$jsonArray[formQuestionG]
+$sendMessage[✅ EL FORMULARIO FUÉ LIMPIADO]
+
+$elseif[$and[$splitText[1]==editQuestion;$input[deleteQuestion]==true]==true]
+$jsonUnset[formQuestionG;$splitText[2]]
+$sendMessage[✅ LA PREGUNTA SELECCIONADA FUÉ BORRADA]
+
+$elseif[$and[$splitText[1]==editQuestion;$input[question]==]==true]
+$sendMessage[❌ PREGUNTA NO EDITADA, ESTÁ VACÍA]
+
+$elseif[$and[$splitText[1]==editQuestion;$input[question]!=]==true]
+$var[questionStyle;$replaceText[$replaceText[$checkCondition[$inputValues[menuStyle;,]==];true;short;-1];false;$json[formQuestionG;$splitText[2];style];-1]]
+$jsonSetString[formQuestionG;$splitText[2];systemBytico.oficial]
+$sendMessage[✏️ PREGUNTA EDITADA]
+
+$elseif[$and[$var[action]==newQuestion;$input[question]==]==true]
+$sendMessage[❌ NO SE AÑADIÓ LA PREGUNTA, ESTÁ VACÍA]
+
+$elseif[$and[$var[action]==newQuestion;$input[question]!=]==true]
+$var[questionStyle;$replaceText[$replaceText[$checkCondition[$inputValues[menuStyle;,]==];true;short;-1];false;$inputValues[menuStyle;,];-1]]
+$jsonArrayAppend[formQuestionG;systemBytico.oficial]
+$sendMessage[✅ NUEVA PREGUNTA]
+
+
+$endif
+
+$setUserVar[ticketsManagerBytico.oficial;$replaceText[$jsonStringify;"systemBytico.oficial";{"question":"$input[question]","style":"$var[questionStyle]"};-1];$botID;$var[idPreferences]]
 
 
 
