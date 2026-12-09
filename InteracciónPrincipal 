@@ -113,8 +113,8 @@ $jsonSetString[msgG;$var[msgG]]
 $jsonSetString[stCola;$var[stCola]]
 $jsonArray[panels]
 
-$setUserVar[ticketsManagerBytico.oficial;{"formQuestionG":[\]};$botID;$json[configG]]
-$setUserVar[ticketsManagerBytico.oficial;{};$botID;$json[preferences]]
+$setUserVar[ticketsManagerBytico.oficial;{};$botID;$json[configG]]
+$setUserVar[ticketsManagerBytico.oficial;{"formQuestionG":[\]};$botID;$json[preferences]]
 $setUserVar[ticketsManagerBytico.oficial;{};$botID;$json[msgG]]
 $setUserVar[ticketsManagerBytico.oficial;{};$botID;$json[stCola]]
 
@@ -346,7 +346,9 @@ $endif $c[FIN IF PRINCIPAL]
 $if[$splitText[2]==menuConfigSystemTicket]
 
 $textSplit[$message;-]
-$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$splitText[2]]]
+$var[idVisual;$splitText[1]]
+$var[idSystem;$splitText[2]]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
 
 $addContainer[tkmConfig-display;6e00ff]
 $addTextDisplay[## ⚙️ Configuración;tkmConfig-display]
@@ -355,38 +357,41 @@ $addTextDisplay[¡Bienvenido al panel de configuración del sistema de ticket!
 Acá podrás personalizar el sistema totalmente a tu gusto
 
 **Configurando el sistema:**
-`ID: $splitText[1]`
+`ID: $var[idVisual]`
 **Nombre:** $json[systemName];tkmConfig-display]
 $addSeparator[true;small;tkmConfig-display]
 $addActionRow[tmV1AdmSystems-tkmConfigMenu;tkmConfig-display]
-$addStringSelect[tmV1AdmSystems-tkmConfigMenuOptions-$splitText[2];⚙️ Configurar;1;1;;tmV1AdmSystems-tkmConfigMenu]
-$addStringSelectOption[Configurar transcripciones;transcription;Activa o Desactiva las transcripciones;📖;;tmV1AdmSystems-tkmConfigMenuOptions-$splitText[2]]
-$addStringSelectOption[Configuración general;configG;Categoría de los tickets, canal de logs y nombre de los tickets;🗃️;;tmV1AdmSystems-tkmConfigMenuOptions-$splitText[2]]
-$addStringSelectOption[Rol/es de staff;roleStaff;Añade o quita roles de staff;👔;;tmV1AdmSystems-tkmConfigMenuOptions-$splitText[2]]
-$addStringSelectOption[Límites de tickets;limitTickets;Limita la creación de tickets;🔒;;tmV1AdmSystems-tkmConfigMenuOptions-$splitText[2]]
-$addStringSelectOption[Mensajes de respuestas;msgG;Mensaje al reclamar ticket, retirar reclamación, ticket cerrado, valorar atención;📝;;tmV1AdmSystems-tkmConfigMenuOptions-$splitText[2]]
-$addStringSelectOption[Sistema de tickets en cola;stCola;Activa o Desactiva el sistema y configura el máximo de tickets en cola;📬;;tmV1AdmSystems-tkmConfigMenuOptions-$splitText[2]]
-$addStringSelectOption[Preferencias;preferences;Activa o Desactiva razón al abrir/cerrar ticket, reclamar tickets, ¿quién puede cerrar tickets?;🔩;;tmV1AdmSystems-tkmConfigMenuOptions-$splitText[2]]
-$addStringSelectOption[Preguntas globales al abrir ticket;form;Añade, edita borra preguntas al abrir un ticket;📚;;tmV1AdmSystems-tkmConfigMenuOptions-$splitText[2]]
+$addStringSelect[tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem];⚙️ Configurar;1;1;;tmV1AdmSystems-tkmConfigMenu]
+$addStringSelectOption[Configurar transcripciones;transcription;Activa o Desactiva las transcripciones;📖;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]]
+$addStringSelectOption[Configuración general;configG;Categoría de los tickets, canal de logs y nombre de los tickets;🗃️;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]]
+$addStringSelectOption[Rol/es de staff;roleStaff;Añade o quita roles de staff;👔;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]]
+$addStringSelectOption[Límites de tickets;limitTickets;Limita la creación de tickets;🔒;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]]
+$addStringSelectOption[Mensajes de respuestas;msgG;Mensaje al reclamar ticket, retirar reclamación, ticket cerrado, valorar atención;📝;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]]
+$addStringSelectOption[Sistema de tickets en cola;stCola;Activa o Desactiva el sistema y configura el máximo de tickets en cola;📬;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]]
+$addStringSelectOption[Preferencias;preferences;Activa o Desactiva razón al abrir/cerrar ticket, reclamar tickets, ¿quién puede cerrar tickets?;🔩;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]]
+$addStringSelectOption[Preguntas globales al abrir ticket;form;Añade, edita, borra preguntas al abrir un ticket globalmente;📚;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]]
 
-$addStringSelectOption[Crear nuevo panel;newPanel;Crea un panel de ticket;🆕;;tmV1AdmSystems-tkmConfigMenuOptions-$splitText[2]]
+$addStringSelectOption[Crear nuevo panel;newPanel;Crea un panel de ticket;🆕;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]]
 
 $var[tico;0]
 $eval[$repeatMessage[$jsonArrayCount[panels];
-$$c[]jsonParse[$$c[]getUserVar[ticketsManagerBytico.oficial\;$$c[]botID\;$$c[]splitText[2\]\]\]
+$$c[]jsonParse[$$c[]getUserVar[ticketsManagerBytico.oficial\;$$c[]botID\;$$c[]var[idSystem\]\]\]
+$$c[]var[idPanel\;$$c[]json[panels\;$$c[]var[tico\]\]\]
 
-$$c[]jsonParse[$$c[]getUserVar[ticketsManagerBytico.oficial\;$$c[]botID\;$$c[]json[panels\;$$c[]var[tico\]\]\]\]
-$$c[]addStringSelectOption[$$c[]json[panelName\]\;$$c[]var[tico\]-$$c[]json[panels\;$$c[]var[tico\]\]\;Configura este panel\;$$c[]json[panelIcon\]\;\;tmV1AdmSystems-tkmConfigMenuOptions-$$c[]splitText[2\]\]
+$$c[]jsonParse[$$c[]getUserVar[ticketsManagerBytico.oficial\;$$c[]botID\;$$c[]var[idPanel\]\]\]
+$$c[]addStringSelectOption[$$c[]json[panelName\]\;configPanel-$$c[]var[tico\]-$$c[]var[idPanel\]\;Toca para configurar este panel de ticket\;$$c[]json[panelIcon\]\;\;tmV1AdmSystems-tkmConfigMenuOptions-$$c[]var[idSystem\]\]
 
 $$c[]var[tico\;$$c[]sum[$$c[]var[tico\]\;1\]\]
 ]]
 
 $elseif[$splitText[2]==tkmConfigMenuOptions]
 $sendMessage[$customID]
+$if[$checkContains[$message;configPanel]==false]
 $if[$message!=newPanel]
 $newModal[tkmConfig-modal-$message-$splitText[3];Configuración]
 $else
 $newModal[tmV1AdmSystems-modal-$message-$splitText[3];Configuración]
+$endif
 $endif
 $if[$message==transcription]
 $addTextDisplay[**📖 Configurando las transcripciones**]
@@ -449,10 +454,6 @@ $addTextInput[maxStCola;short;Cantidad máxima de tickets en cola;1;2;no;;10;�
 
 $elseif[$message==preferences]
 $addTextDisplay[**🔩 Configurando preferencias**]
-$addLabel[labelReasonOpenTicket;📃 ¿Pedir razón al abrir ticket?;]
-$addStringSelect[tkmConfig-menuReasonOpenTicket;Selecciona si quieres pedir razón;0;1;;labelReasonOpenTicket]
-$addStringSelectOption[Pedir razón;on;;✅;;tkmConfig-menuReasonOpenTicket]
-$addStringSelectOption[No pedir razón;off;;❌;;tkmConfig-menuReasonOpenTicket]
 
 $addLabel[labelReasonClosedTicket;🔐 ¿Pedir razón al cerrar ticket?;]
 $addStringSelect[tkmConfig-menuReasonClosedTicket;Seleciona si quieres que esto sea obligatorio;0;1;;labelReasonClosedTicket]
@@ -476,14 +477,13 @@ $addStringSelect[menuForm;Preguntas y acciones;1;1;;labelForm]
 $addStringSelectOption[Añadir nueva pregunta;newQuestion;Crea una pregunta nueva;✅;;menuForm]
 
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$splitText[3]]]
-$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[preferences]]]
 $var[tico;0]
 $eval[$repeatMessage[$jsonArrayCount[formQuestionG];
-$$c[]addStringSelectOption[$$c[]json[formQuestionG\;$$c[]var[tico\]\]\;editQuestion-$$c[]var[tico\]\;Toca para editar o eliminar esta pregunta\;❓\;\;menuForm\]
+$$c[]addStringSelectOption[$$c[]json[formQuestionG\;$$c[]var[tico\]\;question\]\;editQuestion-$$c[]var[tico\]\;Toca para editar o eliminar esta pregunta\;❓\;\;menuForm\]
 
 $$c[]var[tico\;$$c[]sum[$$c[]var[tico\]\;1\]\]
 ]]
-$addStringSelectOption[¿Porqué motivo abre ticket?;question;Toca para editar o eliminar esta pregunta;;;menuForm]
 
 $addStringSelectOption[Borrar todas las preguntas;clearQuestions;Limpia todo el formulario;🗑️;;menuForm]
 
@@ -494,7 +494,6 @@ $addStringSelect[menuStyle;Estilo de respuesta de la pregunta;0;1;;labelStyle]
 $addStringSelectOption[Respuesta corta;short; Línea corta;✒️;;menuStyle]
 $addStringSelectOption[Respuesta larga;paragraph;Párrafo largo;📝;;menuStyle]
 
-
 $addLabel[labelDeleteQuestion;🗑️ Eliminar pregunta seleccionada;💡: Marcar solo si deseas eliminarla en vez de editar su texto]
 $addCheckbox[deleteQuestion;false;labelDeleteQuestion]
 
@@ -502,6 +501,29 @@ $elseif[$message==newPanel]
 $addTextDisplay[**🆕 Creando un nuevo panel**]
 $addTextInput[panelIcon;short;💡 Coloca el emoji del panel;0;100;yes;; Ejemplo: 🆘;]
 $addTextInput[panelName;short;✏️ Coloca el nombre del panel;3;50;yes;; Ejemplo: Soporte;]
+
+$elseif[$checkContains[$message;configPanel]==true]
+$var[idSystemOwner;$splitText[3]]
+$textSplit[$message;-]
+$useChannel[$channelID]
+$addContainer[configPanel;6e00ff]
+$addTextDisplay[**⚙️ Configurar panel de ticket**;configPanel]
+$addTextDisplay[Configura a tu gusto el panel 
+
+ID MENU: $message
+ID SYSTMA PADRE: $var[idSystemOwner]
+ID PANEL: $splitText[3]
+ID EN ARRAY: $splitText[2]
+;configPanel]
+$addActionRow[actionMenu;configPanel]
+$addStringSelect[menuConfigPanel;⚙️ Configura este panel de ticket;1;1;;actionMenu]
+$addStringSelectOption[Estilo visual;editStyle;Edita el icono y nombre del panel;👀;no;menuConfigPanel]
+$addStringSelectOption[Configuración del panel;editConfigP;Configura una categoría y/o canal de logs en este panel;🗃️;no;menuConfigPanel]
+$addStringSelectOption[Mensaje de bienvenida;msgB;
+Configura un mensaje al abrir ticket en este panel;👋;no;menuConfigPanel]
+$addStringSelectOption[Roles permitidos;allowedrole;Roles que solo podrán abrir ticket en este panel;🔧;no;menuConfigPanel]
+$addStringSelectOption[Preguntas al abrir ticket;formQuestionP;Añade, edita, elimina preguntas al abrir ticket en este panel;📚;no;menuConfigPanel]
+$addStringSelectOption[Eliminar;deletePanel;Elimina este panel del sistema de ticket;🗑️;no;menuConfigPanel]
 
 $endif $c[FINAL IF ABRIR MODAL]
 
