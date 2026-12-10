@@ -113,7 +113,7 @@ $jsonSetString[msgG;$var[msgG]]
 $jsonSetString[stCola;$var[stCola]]
 $jsonArray[panels]
 
-$setUserVar[ticketsManagerBytico.oficial;{};$botID;$json[configG]]
+$setUserVar[ticketsManagerBytico.oficial;{"roleStaff":[\]};$botID;$json[configG]]
 $setUserVar[ticketsManagerBytico.oficial;{"formQuestionG":[\]};$botID;$json[preferences]]
 $setUserVar[ticketsManagerBytico.oficial;{};$botID;$json[msgG]]
 $setUserVar[ticketsManagerBytico.oficial;{};$botID;$json[stCola]]
@@ -136,7 +136,7 @@ $jsonArrayShift[freeId]
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]
 $endif
 
-$setUserVar[ticketsManagerBytico.oficial;{"panelIcon":"$input[panelIcon]","panelName":"$input[panelName]","msB":"","allowedRole":[\],"categoryPanel":"","channelLogsPanel":""};$botID;$var[idPanel]]
+$setUserVar[ticketsManagerBytico.oficial;{"panelIcon":"$input[panelIcon]","panelName":"$input[panelName]","panelDescription":"$input[panelDescription]","msgB":{},"allowedRole":[\],"categoryPanel":"","channelLogsPanel":"","formQuestionP":[\]};$botID;$var[idPanel]]
 
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$splitText[4]]]
 $jsonArrayAppend[panels;$var[idPanel]]
@@ -417,20 +417,23 @@ $addTextDisplay[**👔 Configurando roles de staff**]
 $addLabel[tkmConfig-labelRoleStaff;✅ Selecciona un rol a agregar;💡: Si no encuentras el que deseas, puedes buscarlo copiando su nombre]
 $addRoleSelect[tkmConfig-roleStaff;Roles del servidor;;;;tkmConfig-labelRoleStaff]
 
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$splitText[3]]]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
+
+$if[$jsonArrayCount[roleStaff]>0]
 $addLabel[tkmConfig-labelRoleStaffRemove;⛔ Selecciona un rol a remover;💡: Solo salen los roles ya configurados]
 $addStringSelect[tkmConfig-menuRoleStaffRemove;Remover un rol de staff;;;
 ;tkmConfig-labelRoleStaffRemove]
 
-$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$splitText[3]]]
-$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
-
 $var[tico;0]
 $eval[$repeatMessage[$jsonArrayCount[roleStaff];
-$$c[]addStringSelectOption[$$c[]roleName[$$c[]json[roleStaff\;$$c[]var[tico\]\]\]\;$$c[]json[roleStaff\;$$c[]var[tico\]\]\;\;\;\;tkmConfig-menuRoleStaffRemove\]
+$$c[]addStringSelectOption[$$c[]roleName[$$c[]json[roleStaff\;$$c[]var[tico\]\]\]\;$$c[]var[tico\]\;\;\;\;tkmConfig-menuRoleStaffRemove\]
 
 $$c[]var[tico\;$$c[]sum[$$c[]var[tico\]\;1\]\]
 ]]
-
+$else
+$addTextDisplay[-# ⛔ No hay roles agregados]
+$endif
 
 $elseif[$message==limitTickets]
 $addTextDisplay[**🔒 Configurando límites de tickets**]
@@ -500,15 +503,22 @@ $addCheckbox[deleteQuestion;false;labelDeleteQuestion]
 $elseif[$message==newPanel]
 $addTextDisplay[**🆕 Creando un nuevo panel**]
 $addTextInput[panelIcon;short;💡 Coloca el emoji del panel;0;100;yes;; Ejemplo: 🆘;]
-$addTextInput[panelName;short;✏️ Coloca el nombre del panel;3;50;yes;; Ejemplo: Soporte;]
+$addTextInput[panelName;short;✏️ Coloca el nombre del panel;3;100;yes;; Ejemplo: Soporte;]
+$addTextInput[panelDescription;paragraph;📝 Descripción del panel;3;100;yes;; Ejemplo: Abre ticket acá para ayudarte;]
 
 $elseif[$checkContains[$message;configPanel]==true]
 $var[idSystemOwner;$splitText[3]]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystemOwner]]]
+
 $textSplit[$message;-]
-$useChannel[$channelID]
+$if[$checkContains[$json[panels];$splitText[3]]==false]
+$sendMessage[❌ ESTE PANEL YA NO EXISTE]
+$stop
+$endif
 $addContainer[configPanel;6e00ff]
 $addTextDisplay[**⚙️ Configurar panel de ticket**;configPanel]
 $addTextDisplay[Configura a tu gusto el panel 
+<@&1362191568727052288>
 
 ID MENU: $message
 ID SYSTMA PADRE: $var[idSystemOwner]
@@ -516,14 +526,14 @@ ID PANEL: $splitText[3]
 ID EN ARRAY: $splitText[2]
 ;configPanel]
 $addActionRow[actionMenu;configPanel]
-$addStringSelect[menuConfigPanel;⚙️ Configura este panel de ticket;1;1;;actionMenu]
-$addStringSelectOption[Estilo visual;editStyle;Edita el icono y nombre del panel;👀;no;menuConfigPanel]
-$addStringSelectOption[Configuración del panel;editConfigP;Configura una categoría y/o canal de logs en este panel;🗃️;no;menuConfigPanel]
-$addStringSelectOption[Mensaje de bienvenida;msgB;
-Configura un mensaje al abrir ticket en este panel;👋;no;menuConfigPanel]
-$addStringSelectOption[Roles permitidos;allowedrole;Roles que solo podrán abrir ticket en este panel;🔧;no;menuConfigPanel]
-$addStringSelectOption[Preguntas al abrir ticket;formQuestionP;Añade, edita, elimina preguntas al abrir ticket en este panel;📚;no;menuConfigPanel]
-$addStringSelectOption[Eliminar;deletePanel;Elimina este panel del sistema de ticket;🗑️;no;menuConfigPanel]
+$addStringSelect[tkmConfig-bytico.oficial-menuConfigPanel-$var[idSystemOwner]-$splitText[3];⚙️ Configura este panel de ticket;1;1;;actionMenu]
+$addStringSelectOption[Estilo visual;panelStyle;Edita el icono, nombre y descripción de este panel de ticket;🔖;no;tkmConfig-bytico.oficial-menuConfigPanel-$var[idSystemOwner]-$splitText[3]]
+$addStringSelectOption[Configuración del panel;panelConfig;Configura una categoría y/o canal de logs en este panel;🗃️;no;tkmConfig-bytico.oficial-menuConfigPanel-$var[idSystemOwner]-$splitText[3]]
+$addStringSelectOption[Mensaje de bienvenida;panelMsgB;
+Configura un mensaje al abrir ticket en este panel;👋;no;tkmConfig-bytico.oficial-menuConfigPanel-$var[idSystemOwner]-$splitText[3]]
+$addStringSelectOption[Roles permitidos;panelAllowedRole;Roles que solo podrán abrir ticket en este panel;🔧;no;tkmConfig-bytico.oficial-menuConfigPanel-$var[idSystemOwner]-$splitText[3]]
+$addStringSelectOption[Preguntas al abrir ticket;panelFormQuestionP;Añade, edita, elimina preguntas al abrir ticket en este panel;📚;no;tkmConfig-bytico.oficial-menuConfigPanel-$var[idSystemOwner]-$splitText[3]]
+$addStringSelectOption[Eliminar;panelDelete;Elimina este panel del sistema de ticket;🗑️;no;tkmConfig-bytico.oficial-menuConfigPanel-$var[idSystemOwner]-$splitText[3]]
 
 $endif $c[FINAL IF ABRIR MODAL]
 
