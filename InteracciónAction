@@ -1,13 +1,25 @@
 $nomention
+$sendMessage[$customID]
 $textSplit[$customID;-]
 $var[action;$splitText[2]]
-$textSplit[$message;-]
-$var[idSystem;$splitText[1]]
-$var[idPanelArray;$splitText[2]]
-$var[idPanel;$splitText[3]]
 $var[userId;$authorID]
 
+$if[$var[action]==closedTicket]
+$addContainer[closedTicket;ff0000]
+$addTextDisplay[El ticket fué cerrado;closedTicket]
+$addActionRow[actionDeleteTicket;closedTicket]
+$addButtonCV2[tmAction-deleteTicket;Eliminar ticket;danger;false;🗑️;actionDeleteTicket]
+$sendComponents[$channelID]
+$endif $c[FIN IF $var[action]==closedTicket]
+
+
 $if[$var[action]==deleteTicket]
+
+$jsonParse[$getChannelVar[ticketsManagerBytico.oficial;$channelID]]
+$var[idSystem;$json[systemId]]
+
+$deleteChannels[$channelID]
+
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
 
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[stCola]]]
@@ -15,9 +27,12 @@ $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[stCola]]]
 $if[$jsonArrayCount[ticketsCola]>0]
 $var[idPanel;$json[ticketsCola;0;panelId]]
 $var[userId;$json[ticketsCola;0;userId]]
+$var[action;ticketOpen]
+$var[ticketOpenByColaSystem;
+Ticket abierto automaticamente por el sistema de tickets en cola]
+$else
+$stop
 $endif
-
-
 
 $endif $c[FIN IF $var[action]==deletTicket]
 
@@ -27,6 +42,10 @@ $endif $c[FIN IF $var[action]==deletTicket]
 
 
 $if[$var[action]==newTicket]
+$textSplit[$message;-]
+$var[idSystem;$splitText[1]]
+$var[idPanelArray;$splitText[2]]
+$var[idPanel;$splitText[3]]
 
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
 $if[$json[blocked;state]==true]
@@ -44,7 +63,7 @@ $jsonParse[$var[dataPanel]]
 $var[allowedRole;$replaceText[$replaceText[$replaceText[$replaceText[$json[allowedRole];";;-1];[;;-1];\];;-1];,;\;;-1]]
 
 $if[$hasAnyRole[$guildID;$authorID;$unescape[$var[allowedRole]]]==false]
-❌ NO TIENE PERMISO PARA ABRIR TICKET
+$sendMessage[❌ NO TIENE PERMISO PARA ABRIR TICKET]
 $stop
 $endif
 
@@ -63,15 +82,14 @@ $endif
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$authorID;$var[idSystem]]]
 $if[$jsonExists[$var[idPanel]]==false]
 $jsonSetString[$var[idPanel];0]
-$sendMessage[Holaaaaaaa
 $json[$var[idPanel]]]
 $endif
 
-$if[$var[ticketsCount]>=$var[limitServer]]
-❌ MAXIMO DE TICKETS EN EL SERVIDOR ALCANZADO
+$if[26>=$var[limitServer]]
+$sendMessage[❌ MAXIMO DE TICKETS EN EL SERVIDOR ALCANZADO]
 
 $jsonParse[$var[dataSystem]]
-$json[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[preferences]]]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[preferences]]]
 
 $var[stateStCola;$json[stCola;0]]
 $var[limitStCola;$json[stCola;1]]
@@ -79,11 +97,18 @@ $jsonParse[$var[dataSystem]]
 $var[idStCola;$json[stCola]]
 $json[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idStCola]]]
 
-$if[$and[$var[stateStCola]==on;$var[limitStCola]<$jsonArrayCount[ticketsCola]]==true]
+$jsonArray[ticketsCola] $c[TEMPORAL PARA DEBUG]
+
+$sendMessage[HOLA:
+ESTADO $var[stateStCola]
+LIMIT $var[limitStCola]]
+$if[$and[$var[stateStCola]==on;$var[limitStCola]>$jsonArrayCount[ticketsCola]]==true]
 
 $jsonArrayAppend[ticketsCola;systemBytico.oficial]
 
-$setUserVar[ticketsManagerBytico.oficial;$replaceText[$jsonStringify;systemBytico.oficial;{"userId":"$authorID","panelId":"$var[idPanel]"};-1];$botID;$var[idStCola]]
+$setUserVar[ticketsManagerBytico.oficial;$replaceText[$jsonStringify;"systemBytico.oficial";{"userId":"$authorID","panelId":"$var[idPanel]"};-1];$botID;$var[idStCola]]
+
+$sendMessage[✅ TU TICKET FUE AÑADIDO AL SISTEMA DE COLA]
 $endif
 
 $stop
@@ -104,6 +129,7 @@ $endif $c[FIN IF $var[action]==newTicket]
 
 
 $if[$var[action]==ticketOpen]
+$defer
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idPanel]]]
 
 $if[$json[categoryPanel]!=]
@@ -120,15 +146,68 @@ $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idPanel]]]
 
 $var[normalizeNameTicket;$trimSpace[$toLowercase[$replaceText[$replaceText[$replaceText[$replaceText[$replaceText[$var[nameTicket];{panel.icon};$json[panelIcon];-1];{panel.name};$json[panelName];-1];{ticket.number};7777;-1];{owner_ticket.name};$nickname;-1]; ;-;-1]]]]
 
+$var[nameTicketDefault;systembyticooficial]
+
 $async[createChannel]
-$createChannel[$var[normalizeNameTicket];text;$var[idCategory]]
+$createChannel[$var[nameTicketDefault];text;$var[idCategory]]
 $endasync
 $await[createChannel]
-$var[idChannelTicket;$channelID[$var[normalizeNameTicket]]]
-$sendMessage[$var[normalizeNameTicket]]
+$var[idChannelTicket;$channelID[$var[nameTicketDefault]]]
 $editChannelPerms[$var[idChannelTicket];$var[userId];+readmessages]
 
-$sendMessage[TICKET CREADO EN <#$var[idChannelTicket]>]
+$modifyChannel[$var[idChannelTicket];$var[normalizeNameTicket];!unchanged;!unchanged;!unchanged;!unchanged]
 
+$addContainer[newTicket;$replaceText[$replaceText[$checkCondition[$json[msgB;color]!=];true;$json[msgB;color];-1];false;6e00ff;-1]]
+$addTextDisplay[## $replaceText[$replaceText[$checkCondition[$json[msgB;title]!=];true;$json[msgB;title];-1];false;🆕 Nuevo ticket;-1];newTicket]
+$addTextDisplay[$replaceText[$replaceText[$checkCondition[$json[msgB;description]!=];true;$json[msgB;description];-1];false;{owner_ticket.mention} Bienvenido a ticket, en breve el staff le antenderá
+{staff.mention};-1]$var[ticketOpenByColaSystem];newTicket]
+$addSeparator[true;small;newTicket]
+$addActionRow[staffPanel;newTicket]
+$addButtonCV2[tmAction-userInfo-$authorID;Info Usuario;secondary;false;👤;staffPanel]
+$addButtonCV2[tmAction-reclaimTicket;Reclamar ticket;success;false;🙋;staffPanel]
+$addButtonCV2[tmAction-closedTicket;Cerrar ticket;danger;false;🔒;staffPanel]
+$sendComponents[$var[idChannelTicket];yes]
 
+$setChannelVar[ticketsManagerBytico.oficial;{"systemId":"$var[idSystem]","owner":"$authorID","staff":"none"};$var[idChannelTicket]]
+
+$ephemeral
+$addContainer[ID]
+$addTextDisplay[Content;ID]
 $endif $c[FIN IF $var[action]==ticketOpen]
+
+
+
+
+$if[$var[action]==userInfo]
+$var[userId;$splitText[3]]
+
+$ephemeral
+$addContainer[userInfo;6e00ff]
+$addTextDisplay[## 👤 Información de usuario;userInfo]
+$addTextDisplay[
+**🆔 ID:** `$var[userId]`
+**✏️ Nombre de usuario:** `$username[$var[userId]]`
+
+**💾 En el servidor desde:** `$userJoined[$var[userId];02/01/2006]`
+**⚙️ En Discord desde:** `$creationDate[$var[userId];02/01/2006]`
+;userInfo]
+$stop
+$endif $c[FIN IF $var[action]==userInfo]
+
+
+$if[$var[action]==reclaimTicket]
+$jsonParse[$getChannelVar[ticketsManagerBytico.oficial;$channelID]]
+$if[$json[staff]==none]
+$jsonSetString[staff;$authorID]
+$sendMessage[TICKET RECLAMADO]
+$elseif[$json[staff]==$authorID]
+$jsonSetString[staff;none]
+$ephemeral
+$addContainer[ID]
+$addTextDisplay[RETIRO RECLAMACION;ID]
+$else
+❌ TICKET YA RECLAMADO
+$endif
+$setChannelVar[ticketsManagerBytico.oficial;$jsonStringify;$channelID]
+
+$endif $c[FIN IF $var[action]==reclaimTicket]
