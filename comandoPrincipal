@@ -1,4 +1,10 @@
 $nomention
+$var[prefix_ticketConfig;ticket-config]
+$var[prefix_ticketInit;ticket-init]
+$commandTrigger$message[1]
+
+$if[$message[1]==$var[prefix_ticketConfig]]
+
 $var[systemsCount;0]
 $if[$getServerVar[ticketsManagerBytico.oficial;$guildID]!=]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]]
@@ -54,3 +60,30 @@ $endif
 $addActionRow[tmV1AdmSystems-actionCreateTicket;tmV1AdmSystems-createTicket]
 $addButtonCV2[tmV1AdmSystems-btnCreateSystemTicket;Crear nuevo sistema;secondary;$if[$var[systemsCount]>4]true$elsefalse$endif;; tmV1AdmSystems-actionCreateTicket]
 $addButtonCV2[tmV1AdmSystems-btnDeleteSystemTicket;Eliminar Sistema;danger;$if[$var[systemsCount]<1]true$elsefalse$endif;; tmV1AdmSystems-actionCreateTicket]
+
+$elseif[$message[1]==$var[prefix_ticketInit]]
+$var[id;$sub[$message[2];1]]
+
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]]
+
+$var[idSystem;$json[stId;$var[id]]]
+
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
+
+$addContainer[ticketContainer;6e00ff]
+$addTextDisplay[Abre ticket;ticketContainer]
+$addActionRow[meuTicket;ticketContainer]
+$addStringSelect[tmAction-newTicket;Abre ticket;0;1;no;meuTicket]
+
+$var[tico;0]
+$eval[$repeatMessage[$jsonArrayCount[panels];
+$$c[]jsonParse[$$c[]getUserVar[ticketsManagerBytico.oficial\;$$c[]botID\;$$c[]var[idSystem\]\]\]
+$$c[]var[idPanel\;$$c[]json[panels\;$$c[]var[tico\]\]\]
+
+$$c[]jsonParse[$$c[]getUserVar[ticketsManagerBytico.oficial\;$$c[]botID\;$$c[]var[idPanel\]\]\]
+
+$$c[]addStringSelectOption[$$c[]json[panelName\]\;$$c[]var[idSystem\]-$$c[]var[tico\]-$$c[]var[idPanel\]\;$$c[]json[panelDescription\]\;$$c[]json[panelIcon\]\;no\;tmAction-newTicket\]
+
+$$c[]var[tico\;$$c[]sum[$$c[]var[tico\]\;1\]\]
+]]
+$endif
