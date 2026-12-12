@@ -1,7 +1,21 @@
 $nomention
+
+
+$c[============================]
+$c[PREFIJOS PERSONALIZABLES]
+$c[============================]
+
+
 $var[prefix_ticketConfig;ticket-config]
 $var[prefix_ticketInit;ticket-init]
-$commandTrigger$message[1]
+$var[prefix_addUser;ticket-addUser]
+$var[prefix_blockedUser;ticket-blockedUser]
+
+
+$c[============================]
+$c[PANTALLA DE SISTEMAS ACTIVOS, CREAR SISTEMA, BORRAR SISTEMA]
+$c[============================]
+
 
 $if[$message[1]==$var[prefix_ticketConfig]]
 
@@ -61,6 +75,12 @@ $addActionRow[tmV1AdmSystems-actionCreateTicket;tmV1AdmSystems-createTicket]
 $addButtonCV2[tmV1AdmSystems-btnCreateSystemTicket;Crear nuevo sistema;secondary;$if[$var[systemsCount]>4]true$elsefalse$endif;; tmV1AdmSystems-actionCreateTicket]
 $addButtonCV2[tmV1AdmSystems-btnDeleteSystemTicket;Eliminar Sistema;danger;$if[$var[systemsCount]<1]true$elsefalse$endif;; tmV1AdmSystems-actionCreateTicket]
 
+
+$c[============================]
+$c[ACTIVACION DE SISTEMA DE TICKET]
+$c[============================]
+
+
 $elseif[$message[1]==$var[prefix_ticketInit]]
 $var[id;$sub[$message[2];1]]
 
@@ -87,3 +107,22 @@ $$c[]addStringSelectOption[$$c[]json[panelName\]\;$$c[]var[idSystem\]-$$c[]var[t
 $$c[]var[tico\;$$c[]sum[$$c[]var[tico\]\;1\]\]
 ]]
 $endif
+
+$c[============================]
+$c[AGREGAR USUARIO A UN TICKET]
+$c[============================]
+
+
+
+
+
+$c[============================]
+$c[ELIMINAR USUARIO DE UN TICKET]
+$c[============================]
+
+
+
+
+$c[============================]
+$c[BLOQUEAR USUARIO DEL SISTEMA DE TICKETS]
+$c[============================]
