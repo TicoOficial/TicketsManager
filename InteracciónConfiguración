@@ -8,9 +8,11 @@ $var[idConfigG;$json[configG]]
 $var[idPreferences;$json[preferences]]
 $var[idMsgG;$json[msgG]]
 
-$c[----------------------------]
+
+$c[============================]
 $c[CONFIGURACIÓN MODAL DEL PANEL]
-$c[----------------------------]
+$c[============================]
+
 
 $if[$var[configOption]==menuConfigPanel]
 $var[idPanel;$splitText[5]]
@@ -98,9 +100,10 @@ $endif $c[FIN IF ==panelStyle]
 $stop
 $endif $c[FIN IF ==modalPanelConfig]
 
-$c[----------------------------]
+
+$c[============================]
 $c[CONFIGURACIÓN DEL PANEL (GUARDAR DATOS)]
-$c[----------------------------]
+$c[============================]
 
 
 $if[$checkContains[$var[configOption];configpanel]==true]
@@ -224,9 +227,10 @@ $stop
 $endif $c[FIN IF $checkContains[$var[configOption];configpanel]==true]
 
 
-$c[----------------------------]
+$c[============================]
 $c[CONFIGURACIÓN DE TRANSCRIPCIONES]
-$c[----------------------------]
+$c[============================]
+
 
 $if[$inputValues[tkmConfig-menuTranscription;,]!=]
 $var[stateTranscription;$inputValues[tkmConfig-menuTranscription;,]]
@@ -245,9 +249,11 @@ $jsonSetString[transcription;0;off]
 $endif
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idConfigG]]
 
-$c[----------------------------]
+
+$c[============================]
 $c[CONFIGURACIÓN GENERAL]
-$c[----------------------------]
+$c[============================]
+
 
 $elseif[$var[configOption]==configG]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idConfigG]]]
@@ -268,9 +274,11 @@ $endif
 
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idConfigG]]
 
-$c[----------------------------]
+
+$c[============================]
 $c[CONFIGURACIÓN ROL STAFF]
-$c[----------------------------]
+$c[============================]
+
 
 $elseif[$var[configOption]==roleStaff]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idConfigG]]]
@@ -294,9 +302,11 @@ $jsonUnset[roleStaff;$var[roleStaff]]
 $endif
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idConfigG]]
 
-$c[----------------------------]
+
+$c[============================]
 $c[CONFIGURACIÓN LIMITE TICKETS]
-$c[----------------------------]
+$c[============================]
+
 
 $elseif[$var[configOption]==limitTickets]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idPreferences]]]
@@ -315,9 +325,11 @@ $endif
 
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idPreferences]]
 
-$c[----------------------------]
+
+$c[============================]
 $c[CONFIGURACIÓN MENSAJES DE RESPUESTAS]
-$c[----------------------------]
+$c[============================]
+
 
 $elseif[$var[configOption]==msgG]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idMsgG]]]
@@ -340,9 +352,11 @@ $endif
 
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idMsgG]]
 
-$c[----------------------------]
+
+$c[============================]
 $c[CONFIGURACIÓN SISTEMA DE TICKETS EN COLA]
-$c[----------------------------]
+$c[============================]
+
 
 $elseif[$var[configOption]==stCola]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idPreferences]]]
@@ -367,9 +381,11 @@ $endif
 
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idPreferences]]
 
-$c[----------------------------]
+
+$c[============================]
 $c[CONFIGURACIÓN DE PREFERENCIAS]
-$c[----------------------------]
+$c[============================]
+
 
 $elseif[$var[configOption]==preferences]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idPreferences]]]
@@ -395,9 +411,10 @@ $endif
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idPreferences]]
 
 
-$c[----------------------------]
+$c[============================]
 $c[CONFIGURACIÓN DE FORMULARIO]
-$c[----------------------------]
+$c[============================]
+
 
 $elseif[$var[configOption]==form]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idPreferences]]]
