@@ -1,19 +1,44 @@
 $nomention
+
+
+$c[============================]
+$c[CONTROLADOR DE IDS DINAMICOS DEL SISTEMA DE TICKETS]
+$c[============================]
+
+
 $textSplit[$customID;-]
 $if[$or[$splitText[2]==btnCreateSystemTicket;$splitText[3]==newPanel]==true]
+
+
+$c[============================]
+$c[CREAR VARIABLE PRINCIPAL DEL BOT (SI AUN NO HA SIDO CREADA)]
+$c[============================]
+
+
 $if[$getUserVar[ticketsManagerBytico.oficial;$botID;1000000000000000000]==]
 $setUserVar[ticketsManagerBytico.oficial;
 {"st":"1000000000000000000"};$botID;1000000000000000000]
 $endif
+
 $if[$getServerVar[ticketsManagerBytico.oficial;$guildID]==]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;1000000000000000000]]
 
+
+$c[============================]
 $c[CREAR VARIABLE PRINCIPAL DEL SERVIDOR]
+$c[============================]
+
+
 $setUserVar[ticketsManagerBytico.oficial;
 {"stId":[\],
 "freeId":[\]};$botID;$calculate[$json[st]+1]]
 
+
+$c[============================]
 $c[GUARDAR ID DE LA VARIABLE PRINCIPAL EN VARIABLE DE TIPO SERVIDOR]
+$c[============================]
+
+
 $setServerVar[ticketsManagerBytico.oficial;$calculate[$json[st]+1];$guildID]
 
 $jsonSetString[st;$sum[$json[st];1]]
@@ -27,7 +52,11 @@ $var[sumEnd;0]
 
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]]
 
-$c[CREAR VARIABLE PRINCIPAL DEL SISTEMA DE TICKETS CREADO]
+
+$c[============================]
+$c[CREAR VARIABLE PRINCIPAL DEL NUEVO SISTEMA DE TICKETS]
+$c[============================]
+
 
 $if[$jsonArrayCount[freeId]<1]
 $var[mainIdSystemTicket;$calculate[$var[st]+1]]
@@ -42,7 +71,12 @@ $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;1000000000000000000]]
 $jsonSetString[st;$sum[$json[st];$var[sumEnd]]]
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;1000000000000000000]
 
+
+$c[============================]
 $c[ALMACENAR LA ID EN LA VARIABLE PRINCIPAL DEL SERVIDOR]
+$c[============================]
+
+
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]]
 
 $jsonArrayAppend[stId;$var[mainIdSystemTicket]]
@@ -50,15 +84,17 @@ $jsonSetString[stId;$sub[$jsonArrayCount[stId];1];$var[mainIdSystemTicket]]
 
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]
 
-$c[=============================]
-
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;1000000000000000000]]
 $var[st;$json[st]]
 $var[sumEnd;0]
 
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]]
 
+
+$c[============================]
 $c[CREAR ID DE VARIABLES NECESARIAS PARA EL SISTEMA DE TICKETS]
+$c[============================]
+
 
 $if[$jsonArrayCount[freeId]<1]
 $var[configG;$calculate[$var[st]+1]]
@@ -101,9 +137,12 @@ $jsonSetString[st;$sum[$var[st];$var[sumEnd]]]
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;1000000000000000000]
 
 
+$c[============================]
 $c[ASIGNAR LOS ID A UNA VARIABLE ESPECÍFICA]
+$c[============================]
 
-$jsonParse[{}]
+
+$jsonParse[{"ticketsCount":"0"}]
 
 $jsonSetString[systemName;Tico$random[1;100]]
 
@@ -116,9 +155,15 @@ $jsonArray[panels]
 $setUserVar[ticketsManagerBytico.oficial;{"roleStaff":[\]};$botID;$json[configG]]
 $setUserVar[ticketsManagerBytico.oficial;{"formQuestionG":[\]};$botID;$json[preferences]]
 $setUserVar[ticketsManagerBytico.oficial;{};$botID;$json[msgG]]
-$setUserVar[ticketsManagerBytico.oficial;{};$botID;$json[stCola]]
+$setUserVar[ticketsManagerBytico.oficial;{"ticketsCola":[\]};$botID;$json[stCola]]
 
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[mainIdSystemTicket]]
+
+
+$c[============================]
+$c[CREAR NUEVO PANEL DE DE TICKET EN EL SISTEMA]
+$c[============================]
+
 
 $else
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;1000000000000000000]]
@@ -207,6 +252,11 @@ $getUserVar[ticketsManagerBytico.oficial;$botID;$var[idPanel]]
 $endif $c[FIN IF !=newPanel]
 
 
+$c[============================]
+$c[MODAL PARA BORRAR UN SISTEMA]
+$c[============================]
+
+
 $elseif[$splitText[2]==btnDeleteSystemTicket]
 $var[varGlobalServer;$getUserVar[ticketsManagerBytico.oficial;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]]
 
@@ -235,6 +285,12 @@ $addTextDisplay[**¿Eliminar el sistema seleccionado?**]
 $addLabel[answerdeleteSystem; Confirmar;⚠️ Acción irreversible: Se eliminará permanente el sistema y toda su configuración]
 $addCheckbox[deleteSystem;false; answerdeleteSystem]
 
+
+$c[============================]
+$c[PROCESO DE BORRADO DEL SISTEMA]
+$c[============================]
+
+
 $elseif[$splitText[2]==deleteSystemTicket]
 $textSplit[$inputValues[menuSystems;,];-]
 $if[$input[deleteSystem]==false]
@@ -262,16 +318,20 @@ $setUserVar[ticketsManagerBytico.oficial;;$botID;$json[stCola]]
 
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]]
 
+
+$c[============================]
+$c[LIMPIEZA DE VARIABLES Y PROCESO DE GUARDADO DE IDS LIBERADOS PARA REUTILIZARLOS]
+$c[============================]
+
+
 $jsonArrayAppend[freeId;$var[systemToDelete]]
 $jsonSetString[freeId;$sub[$jsonArrayCount[freeId];1];$var[systemToDelete]]
 
 $jsonArrayAppend[freeId;$var[idConfigG]]
 $jsonSetString[freeId;$sub[$jsonArrayCount[freeId];1];$var[idConfigG]]
 
-
 $jsonArrayAppend[freeId;$var[idPreferences]]
 $jsonSetString[freeId;$sub[$jsonArrayCount[freeId];1];$var[idPreferences]]
-
 
 $jsonArrayAppend[freeId;$var[idMsgG]]
 $jsonSetString[freeId;$sub[$jsonArrayCount[freeId];1];$var[idMsgG]]
@@ -343,6 +403,11 @@ $addButtonCV2[tmV1AdmSystems-btnDeleteSystemTicket;Eliminar Sistema;danger;$if[$
 $endif $c[FIN IF PRINCIPAL]
 
 
+$c[============================]
+$c[PANTALLA DE CONFIGURACION DEL SISTEMA]
+$c[============================]
+
+
 $if[$splitText[2]==menuConfigSystemTicket]
 
 $textSplit[$message;-]
@@ -383,6 +448,11 @@ $$c[]addStringSelectOption[$$c[]json[panelName\]\;configPanel-$$c[]var[tico\]-$$
 
 $$c[]var[tico\;$$c[]sum[$$c[]var[tico\]\;1\]\]
 ]]
+
+$c[============================]
+$c[CREA MODAL PARA CONFIGURACIÓN DEL SISTEMA]
+$c[============================]
+
 
 $elseif[$splitText[2]==tkmConfigMenuOptions]
 $sendMessage[$customID]
@@ -505,6 +575,12 @@ $addTextDisplay[**🆕 Creando un nuevo panel**]
 $addTextInput[panelIcon;short;💡 Coloca el emoji del panel;0;100;yes;; Ejemplo: 🆘;]
 $addTextInput[panelName;short;✏️ Coloca el nombre del panel;3;100;yes;; Ejemplo: Soporte;]
 $addTextInput[panelDescription;paragraph;📝 Descripción del panel;3;100;yes;; Ejemplo: Abre ticket acá para ayudarte;]
+
+
+$c[============================]
+$c[PANTALLA DE CONFIGURACIÓN DE PANEL DEL SISTEMA DE TICKET]
+$c[============================]
+
 
 $elseif[$checkContains[$message;configPanel]==true]
 $var[idSystemOwner;$splitText[3]]
