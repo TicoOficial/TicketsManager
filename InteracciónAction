@@ -4,13 +4,53 @@ $textSplit[$customID;-]
 $var[action;$splitText[2]]
 $var[userId;$authorID]
 
+
+$c[============================]
+$c[VERIFICAR SI ES STAFF]
+$c[============================]
+
+
+$if[$var[action]!=newTicket]
+$jsonParse[$getChannelVar[ticketsManagerBytico.oficial;$channelID]]
+
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[systemId]]]
+
+$var[idPreferences;$json[preferences]]
+
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
+
+$var[roleStaff;$replaceText[$replaceText[$replaceText[$replaceText[$json[roleStaff];";;-1];[;;-1];\];;-1];,;\;;-1]]
+
+$var[isStaff;$hasAnyRole[$guildID;$authorID;$unescape[$var[roleStaff]]]]
+$endif
+
+
+$c[============================]
+$c[CERRAR TICKET]
+$c[============================]
+
+
 $if[$var[action]==closedTicket]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idPreferences]]]
+
+$if[$jsonExists[canClosedTicket]==true]
+$if[$or[$json[canClosedTicket]==all;$var[isStaff]==true]==false]
+$sendMessage[❌ NO TIENE PERMISO PARA CERRAR TICKETS]
+$stop
+$endif
+$endif
+
 $addContainer[closedTicket;ff0000]
 $addTextDisplay[El ticket fué cerrado;closedTicket]
 $addActionRow[actionDeleteTicket;closedTicket]
 $addButtonCV2[tmAction-deleteTicket;Eliminar ticket;danger;false;🗑️;actionDeleteTicket]
 $sendComponents[$channelID]
 $endif $c[FIN IF $var[action]==closedTicket]
+
+
+$c[============================]
+$c[ELIMINAR TICKET]
+$c[============================]
 
 
 $if[$var[action]==deleteTicket]
@@ -37,8 +77,9 @@ $endif
 $endif $c[FIN IF $var[action]==deletTicket]
 
 
-
-
+$c[============================]
+$c[PROCESAR UN NUEVO TICKET]
+$c[============================]
 
 
 $if[$var[action]==newTicket]
@@ -124,8 +165,9 @@ $var[action;ticketOpen]
 $endif $c[FIN IF $var[action]==newTicket]
 
 
-
-
+$c[============================]
+$c[ABRIR TICKET]
+$c[============================]
 
 
 $if[$var[action]==ticketOpen]
@@ -176,6 +218,9 @@ $addTextDisplay[Content;ID]
 $endif $c[FIN IF $var[action]==ticketOpen]
 
 
+$c[============================]
+$c[VER INFORMACION DE USUARIO]
+$c[============================]
 
 
 $if[$var[action]==userInfo]
@@ -195,7 +240,13 @@ $stop
 $endif $c[FIN IF $var[action]==userInfo]
 
 
+$c[============================]
+$c[RECLAMAR TICKET]
+$c[============================]
+
+
 $if[$var[action]==reclaimTicket]
+$onlyIf[$var[is staff]==true]
 $jsonParse[$getChannelVar[ticketsManagerBytico.oficial;$channelID]]
 $if[$json[staff]==none]
 $jsonSetString[staff;$authorID]
