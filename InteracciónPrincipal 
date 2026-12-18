@@ -487,7 +487,6 @@ $addChannelSelect[tkmConfig-menuConfigG-channelLogsG;Canales del servidor;;;;tkm
 $addTextInput[nameTicket;paragraph;🪪 Nombre que tendrán los tickets;1;99;no;;{panel.icon} {owner_ticket.nickname}
 Resultado: 🆘 Tico#;💡: Puedes consultar la wiki en GitHub para las etiquetas]
 
-
 $elseif[$message==roleStaff]
 $addTextDisplay[**👔 Configurando roles de staff**]
 $addLabel[tkmConfig-labelRoleStaff;✅ Selecciona un rol a agregar;💡: Si no encuentras el que deseas, puedes buscarlo copiando su nombre]
