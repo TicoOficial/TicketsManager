@@ -1,4 +1,5 @@
 $nomention
+$defer
 $textSplit[$customID;-]
 $sendMessage[$customID]
 $var[configOption;$splitText[3]]
@@ -107,6 +108,7 @@ $c[============================]
 
 
 $if[$checkContains[$var[configOption];configpanel]==true]
+$responseMode[reply]
 $var[idPanelSystem;$splitText[5]]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$splitText[5]]]
 
@@ -117,6 +119,9 @@ $jsonSetString[panelIcon;$replaceText[$replaceText[$checkCondition[$input[panelI
 $jsonSetString[panelName;$replaceText[$replaceText[$checkCondition[$input[panelName]!=];true;$input[panelName];-1];false;$json[panelName];-1]]
 
 $jsonSetString[panelDescription;$replaceText[$replaceText[$checkCondition[$input[panelDescription]!=];true;$input[panelDescription];-1];false;$json[panelDescription];-1]]
+$ephemeral
+$addContainer[success;00ff00]
+$addTextDisplay[🔖 Estilo del panel configurado correctamente;success]
 
 $elseif[$var[configOption]==configpanelConfig]
 
@@ -126,6 +131,9 @@ $var[idChannelLogsPanel;$inputValues[menuChannelLogs;,]]
 $jsonSetString[categoryPanel;$replaceText[$replaceText[$checkCondition[$var[idCategoryPanel]!=];true;$var[idCategoryPanel];-1];false;$json[categoryPanel];-1]]
 
 $jsonSetString[channelLogsPanel;$replaceText[$replaceText[$checkCondition[$var[idChannelLogsPanel]!=];true;$var[idChannelLogsPanel];-1];false;$json[channelLogsPanel];-1]]
+$ephemeral
+$addContainer[success;00ff00]
+$addTextDisplay[🗃️ Configurado correctamente;success]
 
 $elseif[$var[configOption]==configpanelMsgB]
 $jsonSetString[msgB;title;$replaceText[$replaceText[$checkCondition[$input[title]!=];true;$input[title];-1];false;$json[msgB;title];-1]]
@@ -133,10 +141,20 @@ $jsonSetString[msgB;title;$replaceText[$replaceText[$checkCondition[$input[title
 $jsonSetString[msgB;description;$replaceText[$replaceText[$checkCondition[$input[description]!=];true;$input[description];-1];false;$json[msgB;description];-1]]
 
 $jsonSetString[msgB;color;$replaceText[$replaceText[$checkCondition[$input[color]!=];true;$input[color];-1];false;$json[msgB;color];-1]]
+$ephemeral
+$addContainer[success;00ff00]
+$addTextDisplay[📝 Mensaje de bienvenida configurado correctamente;success]
 
 $elseif[$var[configOption]==configpanelAllowedRole]
 
 $c[AÑADIR ROL PERMITIDO]
+
+$if[$jsonArrayCount[allowedRole]>4]
+$ephemeral
+$addContainer[error;ff000]
+$addTextDisplay[❌ Limite roles alcanzado **5/5**;error]
+$stop
+$endif
 
 $var[idRoleAdd;$inputValues[menuAllowedRole;,]]
 $if[$var[idRoleAdd]!=]
@@ -159,27 +177,39 @@ $var[action;$inputValues[menuForm;,]]
 $textSplit[$var[action];-]
 $if[$var[action]==clearQuestions]
 $jsonArray[formQuestionP]
-$sendMessage[✅ EL FORMULARIO FUÉ LIMPIADO]
+$ephemeral
+$addContainer[success;00ff00]
+$addTextDisplay[✅ Se ha limpiado El formulario correctamente]
 
 $elseif[$and[$splitText[1]==editQuestion;$input[deleteQuestion]==true]==true]
 $jsonUnset[formQuestionP;$splitText[2]]
-$sendMessage[✅ LA PREGUNTA SELECCIONADA FUÉ BORRADA]
+$ephemeral
+$addContainer[success;00ff00]
+$addTextDisplay[🗑️ La pregunta seleccionada fué borrada correctamente]
 
 $elseif[$and[$splitText[1]==editQuestion;$input[question]==]==true]
-$sendMessage[❌ PREGUNTA NO EDITADA, ESTÁ VACÍA]
+$ephemeral
+$addContainer[error;ff0000]
+$addTextDisplay[❌ La pregunta no se puedo editar porque está vacía]
 
 $elseif[$and[$splitText[1]==editQuestion;$input[question]!=]==true]
 $var[questionStyle;$replaceText[$replaceText[$checkCondition[$inputValues[menuStyle;,]==];true;short;-1];false;$json[formQuestionP;$splitText[2];style];-1]]
 $jsonSetString[formQuestionP;$splitText[2];systemBytico.oficial]
-$sendMessage[✏️ PREGUNTA EDITADA]
+$ephemeral
+$addContainer[success;00ff00]
+$addTextDisplay[✏️ La pregunta fué editada correctamente]
 
 $elseif[$and[$var[action]==newQuestion;$input[question]==]==true]
-$sendMessage[❌ NO SE AÑADIÓ LA PREGUNTA, ESTÁ VACÍA]
+$ephemeral
+$addContainer[error;ff0000]
+$addTextDisplay[❌ No se puedo añadir la Nueva pregunta porque está vacía]
 
 $elseif[$and[$var[action]==newQuestion;$input[question]!=]==true]
 $var[questionStyle;$replaceText[$replaceText[$checkCondition[$inputValues[menuStyle;,]==];true;short;-1];false;$inputValues[menuStyle;,];-1]]
-$jsonArrayAppend[formQuestionP;systemBytico.oficial]
-$sendMessage[✅ NUEVA PREGUNTA]
+$jsonArrayAppendJSON[formQuestionP;{"question":"$input[question]","style":"$var[questionStyle]"}]
+$ephemeral
+$addContainer[success;00ff00]
+$addTextDisplay[✅ La pregunta fué añadida correctamente]
 $endif
 
 $elseif[$var[configOption]==configpanelDelete]
@@ -205,7 +235,7 @@ $endif
 $endif $c[FIN IF VAR:configOption]
 
 $if[$var[configOption]!=configpanelDelete]
-$setUserVar[ticketsManagerBytico.oficial;$replaceText[$jsonStringify;"systemBytico.oficial";{"question":"$input[question]","style":"$var[questionStyle]"};-1];$botID;$var[idPanelSystem]]
+$setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idPanelSystem]]
 $endif
 
 tico
@@ -233,6 +263,7 @@ $c[============================]
 
 
 $if[$inputValues[tkmConfig-menuTranscription;,]!=]
+$responseMode[reply]
 $var[stateTranscription;$inputValues[tkmConfig-menuTranscription;,]]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idConfigG]]]
 $if[$jsonExists[transcription]==false]
@@ -248,6 +279,9 @@ $jsonSetString[transcription;0;off]
 
 $endif
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idConfigG]]
+$ephemeral
+$addContainer[success;00ff00]
+$addTextDisplay[📖 Transcripción cinfigurada correctamente]
 
 
 $c[============================]
@@ -271,8 +305,10 @@ $endif
 $if[$input[nameTicket]!=]
 $jsonSetString[nameTicket;$input[nameTicket]]
 $endif
-
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idConfigG]]
+$ephemeral
+$addContainer[success;00ff00]
+$addTextDisplay[🗃️ Se ha configurando correctamente]
 
 
 $c[============================]
@@ -288,10 +324,19 @@ $endif
 
 $c[AÑADIR ROL STAFF]
 
+$if[$jsonArrayCount[roleStaff]>4]
+$ephemeral
+$addContainer[error;ff0000]
+$addTextDisplay[❌ Maximo de roles de staff alcanzado **5/5**]
+$stop
+$endif
+
 $if[$inputValues[tkmConfig-roleStaff;,]!=]
 $var[roleStaff;$inputValues[tkmConfig-roleStaff;,]]
 $jsonArrayAppend[roleStaff;systemBytico.oficial]
 $jsonSetString[roleStaff;$sub[$jsonArrayCount[roleStaff];1];$var[roleStaff]]
+
+$editChannelPerms[$json[categoryG];$var[roleStaff];+readmessages]
 $endif
 
 $c[REMOVER ROL STAFF]
@@ -299,8 +344,13 @@ $c[REMOVER ROL STAFF]
 $if[$inputValues[tkmConfig-menuRoleStaffRemove;,]!=]
 $var[roleStaff;$inputValues[tkmConfig-menuRoleStaffRemove;,]]
 $jsonUnset[roleStaff;$var[roleStaff]]
+
+$editChannelPerms[$json[categoryG];$var[roleStaff];-readmessages]
 $endif
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idConfigG]]
+$ephemeral
+$addContainer[success;00ff00]
+$addTextDisplay[👔 Roles configurado correctamente;success]
 
 
 $c[============================]
@@ -322,8 +372,10 @@ $endif
 $if[$input[limitPanel]!=]
 $jsonSetString[limitPanel;$input[limitPanel]]
 $endif
-
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idPreferences]]
+$ephemeral
+$addContainer[success;00ff00]
+$addTextDisplay[🔒 Limite de tickets configurado correctamente;success]
 
 
 $c[============================]
@@ -349,8 +401,10 @@ $endif
 $if[$input[msReviewAttention]!=]
 $jsonSetString[msReviewAttention;$input[msReviewAttention]]
 $endif
-
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idMsgG]]
+$ephemeral
+$addContainer[success;00ff00]
+$addTextDisplay[📝 Mensajes de reuesta configurado correctamente;success]
 
 
 $c[============================]
@@ -378,8 +432,10 @@ $else
 $jsonSetString[stCola;0;off]
 $endif
 $endif
-
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idPreferences]]
+$ephemeral
+$addContainer[success;00ff00]
+$addTextDisplay[📬 Sistema de tickets en cola configurado correctamente;success]
 
 
 $c[============================]
@@ -407,8 +463,10 @@ $var[canClosedTicket;$inputValues[tkmConfig-menuCanClosedTicket;,]]
 
 $jsonSetString[canClosedTicket;$var[canClosedTicket]]
 $endif
-
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idPreferences]]
+$ephemeral
+$addContainer[success;00ff00]
+$addTextDisplay[⚙️ Preferencias configuradas correctamente;success]
 
 
 $c[============================]
@@ -423,32 +481,43 @@ $var[action;$inputValues[menuForm;,]]
 $textSplit[$var[action];-]
 $if[$var[action]==clearQuestions]
 $jsonArray[formQuestionG]
-$sendMessage[✅ EL FORMULARIO FUÉ LIMPIADO]
+$ephemeral
+$addContainer[success;00ff00]
+$addTextDisplay[✅ Se ha limpiado El formulario correctamente]
 
 $elseif[$and[$splitText[1]==editQuestion;$input[deleteQuestion]==true]==true]
 $jsonUnset[formQuestionG;$splitText[2]]
-$sendMessage[✅ LA PREGUNTA SELECCIONADA FUÉ BORRADA]
+$ephemeral
+$addContainer[success;00ff00]
+$addTextDisplay[🗑️ La pregunta seleccionada fué borrada correctamente]
 
 $elseif[$and[$splitText[1]==editQuestion;$input[question]==]==true]
-$sendMessage[❌ PREGUNTA NO EDITADA, ESTÁ VACÍA]
+$ephemeral
+$addContainer[error;ff0000]
+$addTextDisplay[❌ La pregunta no se puedo editar porque está vacía]
 
 $elseif[$and[$splitText[1]==editQuestion;$input[question]!=]==true]
 $var[questionStyle;$replaceText[$replaceText[$checkCondition[$inputValues[menuStyle;,]==];true;short;-1];false;$json[formQuestionG;$splitText[2];style];-1]]
 $jsonSetString[formQuestionG;$splitText[2];systemBytico.oficial]
-$sendMessage[✏️ PREGUNTA EDITADA]
+$ephemeral
+$addContainer[success;00ff00]
+$addTextDisplay[✏️ La pregunta fué editada correctamente]
 
 $elseif[$and[$var[action]==newQuestion;$input[question]==]==true]
-$sendMessage[❌ NO SE AÑADIÓ LA PREGUNTA, ESTÁ VACÍA]
+$ephemeral
+$addContainer[error;ff0000]
+$addTextDisplay[❌ No se puedo añadir la Nueva pregunta porque está vacía]
 
 $elseif[$and[$var[action]==newQuestion;$input[question]!=]==true]
 $var[questionStyle;$replaceText[$replaceText[$checkCondition[$inputValues[menuStyle;,]==];true;short;-1];false;$inputValues[menuStyle;,];-1]]
 $jsonArrayAppend[formQuestionG;systemBytico.oficial]
-$sendMessage[✅ NUEVA PREGUNTA]
-
+$jsonArrayAppendJSON[formQuestionG;{"question":"$input[question]","style":"$var[questionStyle]"}]
+$ephemeral
+$addContainer[success;00ff00]
+$addTextDisplay[✅ La pregunta fué añadida correctamente]
 
 $endif
-
-$setUserVar[ticketsManagerBytico.oficial;$replaceText[$jsonStringify;"systemBytico.oficial";{"question":"$input[question]","style":"$var[questionStyle]"};-1];$botID;$var[idPreferences]]
+$setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idPreferences]]
 
 
 $c[final if principal]
