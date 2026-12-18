@@ -1,14 +1,19 @@
 $nomention
-
+$textSplit[$customID;-]
+$if[$splitText[2]==btnCreateSystemTicket]
+$newModal[tmV1AdmSystems-createSystemTicket;🆕 Crear sistema]
+$addTextInput[systemName;short;✏️ Nombre del nuevo sistema;1;50;yes;;Ejemplo: Sistema principal;💡: Este nombre es para indentifcar facilmente el sistema de ticket]
+$stop
+$elseif[$splitText[2]==createSystemTicket]
+$var[systemName;$input[systemName]]
+$endif
 
 $c[============================]
 $c[CONTROLADOR DE IDS DINAMICOS DEL SISTEMA DE TICKETS]
 $c[============================]
 
 
-$textSplit[$customID;-]
-$if[$or[$splitText[2]==btnCreateSystemTicket;$splitText[3]==newPanel]==true]
-
+$if[$or[$splitText[2]==createSystemTicket;$splitText[3]==newPanel]==true]
 
 $c[============================]
 $c[CREAR VARIABLE PRINCIPAL DEL BOT (SI AUN NO HA SIDO CREADA)]
@@ -144,7 +149,7 @@ $c[============================]
 
 $jsonParse[{"ticketsCount":"0"}]
 
-$jsonSetString[systemName;Tico$random[1;100]]
+$jsonSetString[systemName;$var[systemName]]
 
 $jsonSetString[configG;$var[configG]]
 $jsonSetString[preferences;$var[preferences]]
@@ -481,6 +486,7 @@ $addChannelSelect[tkmConfig-menuConfigG-channelLogsG;Canales del servidor;;;;tkm
 
 $addTextInput[nameTicket;paragraph;🪪 Nombre que tendrán los tickets;1;99;no;;{panel.icon} {owner_ticket.nickname}
 Resultado: 🆘 Tico#;💡: Puedes consultar la wiki en GitHub para las etiquetas]
+
 
 $elseif[$message==roleStaff]
 $addTextDisplay[**👔 Configurando roles de staff**]
