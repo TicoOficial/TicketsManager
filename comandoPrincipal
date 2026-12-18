@@ -10,6 +10,8 @@ $var[prefix_ticketConfig;ticket-config]
 $var[prefix_ticketInit;ticket-init]
 $var[prefix_addUser;ticket-addUser]
 $var[prefix_blockedUser;ticket-blockedUser]
+$var[prefix_stats;ticket-stats]
+$var[prefix_stats_staff;ticket-staff]
 
 
 $c[============================]
@@ -90,6 +92,23 @@ $var[idSystem;$json[stId;$var[id]]]
 
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
 
+$if[$jsonArrayCount[panels]<1]
+$addContainer[error;ff0000]
+$addTextDisplay[❌ Aún no has creado ningún panel de ticket]
+$stop
+$endif
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
+$if[$channelExists[$json[categoryG]]==false]
+$addContainer[error;ff0000]
+$addTextDisplay[❌ Aún no has configurado la categoria principal]
+$stop
+$endif
+$if[$jsonArrayCount[roleStaff]<1]
+$addContainer[error;ff0000]
+$addTextDisplay[❌ Aún no has configurado ningun rol de staff]
+$stop
+$endif
+
 $addContainer[ticketContainer;6e00ff]
 $addTextDisplay[Abre ticket;ticketContainer]
 $addActionRow[meuTicket;ticketContainer]
@@ -106,7 +125,68 @@ $$c[]addStringSelectOption[$$c[]json[panelName\]\;$$c[]var[idSystem\]-$$c[]var[t
 
 $$c[]var[tico\;$$c[]sum[$$c[]var[tico\]\;1\]\]
 ]]
+
+
+$c[============================]
+$c[ESTADISTICAS DEL SISTEMA DE TICKET]
+$c[============================]
+
+
+$elseif[$message[1]==$var[prefix_stats]]
+$var[id;$sub[$message[2];1]]
+
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]]
+
+$var[idSystem;$json[stId;$var[id]]]
+
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
+
+$if[$jsonExists[reviewAttention]==false]
+$jsonSetJSON[reviewAttention;{"good":"0","regular":"0","bad":"0","total":"0"}]
 $endif
+
+$addContainer[stats;6e00ff]
+$addTextDisplay[## 🌟 Estadisticas de atención;stats]
+$addTextDisplay[
+**Buena:** $progressBar[$json[reviewAttention;good];$json[reviewAttention;total];10;🟨;⬛] `$calculate[($json[reviewAttention;good]/$json[reviewAttention;total])*100]%`
+**Regular:** $progressBar[$json[reviewAttention;regular];$json[reviewAttention;total];10;🟦;⬛] `$calculate[($json[reviewAttention;regular]/$json[reviewAttention;total])*100]%`
+**Mala:** $progressBar[$json[reviewAttention;bad];$json[reviewAttention;total];10;🟥;⬛] `$calculate[($json[reviewAttention;bad]/$json[reviewAttention;total])*100]%`
+;stats]
+
+$elseif[$message[1]==$var[prefix_stats_staff]]
+$var[id;$sub[$message[2];1]]
+
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]]
+
+$var[idSystem;$json[stId;$var[id]]]
+
+$try
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$authorID;$var[idSystem]]]
+$catch
+$jsonParse[{}]
+$endtry
+$if[$jsonExists[reviewAttention]==false]
+$jsonSetJSON[reviewAttention;{"good":"0","regular":"0","bad":"0","total":"0"}]
+$endif
+
+$addContainer[stats;6e00ff]
+$addTextDisplay[## 🌟 Estadisticas de atención
+
+**👔 Staff:** <@$mentioned[1]>;stats]
+$addTextDisplay[
+**Buena:** $progressBar[$json[reviewAttention;good];$json[reviewAttention;total];10;🟨;⬛] `$calculate[($json[reviewAttention;good]/$json[reviewAttention;total])*100]%`
+**Regular:** $progressBar[$json[reviewAttention;regular];$json[reviewAttention;total];10;🟦;⬛] `$calculate[($json[reviewAttention;regular]/$json[reviewAttention;total])*100]%`
+**Mala:** $progressBar[$json[reviewAttention;bad];$json[reviewAttention;total];10;🟥;⬛] `$calculate[($json[reviewAttention;bad]/$json[reviewAttention;total])*100]%`
+;stats]
+
+$endif
+
+
+
+
+
+
+
 
 $c[============================]
 $c[AGREGAR USUARIO A UN TICKET]
