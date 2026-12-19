@@ -30,7 +30,7 @@ $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;1000000000000000000]]
 
 
 $c[============================]
-$c[CREAR VARIABLE PRINCIPAL DEL SERVIDOR]
+$c[CREAR VARIABLE PRINCIPAL DEL SERVIDOR (SI AUN NO HA SIDO CREADA)]
 $c[============================]
 
 
@@ -40,7 +40,7 @@ $setUserVar[ticketsManagerBytico.oficial;
 
 
 $c[============================]
-$c[GUARDAR ID DE LA VARIABLE PRINCIPAL EN VARIABLE DE TIPO SERVIDOR]
+$c[GUARDAR ID DE LA VARIABLE PRINCIPAL EN VARIABLE DE TIPO SERVIDOR (SI AUN NO FUE CREADA Y GUARDADA]
 $c[============================]
 
 
@@ -432,13 +432,14 @@ Acá podrás personalizar el sistema totalmente a tu gusto
 $addSeparator[true;small;tkmConfig-display]
 $addActionRow[tmV1AdmSystems-tkmConfigMenu;tkmConfig-display]
 $addStringSelect[tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem];⚙️ Configurar;1;1;;tmV1AdmSystems-tkmConfigMenu]
+$addStringSelectOption[Mensaje de activación;msgActivation;Mensaje que se mostrara junto a los paneles;🗒️;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]]
 $addStringSelectOption[Configurar transcripciones;transcription;Activa o Desactiva las transcripciones;📖;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]]
 $addStringSelectOption[Configuración general;configG;Categoría de los tickets, canal de logs y nombre de los tickets;🗃️;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]]
 $addStringSelectOption[Rol/es de staff;roleStaff;Añade o quita roles de staff;👔;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]]
 $addStringSelectOption[Límites de tickets;limitTickets;Limita la creación de tickets;🔒;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]]
 $addStringSelectOption[Mensajes de respuestas;msgG;Mensaje al reclamar ticket, retirar reclamación, ticket cerrado, valorar atención;📝;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]]
 $addStringSelectOption[Sistema de tickets en cola;stCola;Activa o Desactiva el sistema y configura el máximo de tickets en cola;📬;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]]
-$addStringSelectOption[Preferencias;preferences;Activa o Desactiva razón al abrir/cerrar ticket, reclamar tickets, ¿quién puede cerrar tickets?;🔩;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]]
+$addStringSelectOption[Preferencias;preferences;Activa o Desactiva razón cerrar ticket, reclamar tickets y, ¿quién puede cerrar tickets?;🔩;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]]
 $addStringSelectOption[Preguntas globales al abrir ticket;form;Añade, edita, borra preguntas al abrir un ticket globalmente;📚;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]]
 
 $addStringSelectOption[Crear nuevo panel;newPanel;Crea un panel de ticket;🆕;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]]
@@ -468,7 +469,12 @@ $else
 $newModal[tmV1AdmSystems-modal-$message-$splitText[3];Configuración]
 $endif
 $endif
-$if[$message==transcription]
+$if[$message==msgActivation]
+$addTextDisplay[**🗒️ Mensaje a mostrar cuando se active el sistema**]
+$addTextInput[title;short;Titulo;4;50;no;;🔖 Tickets;]
+$addTextInput[description;paragraph;Descripción;4;500;no;;Secciona que ticket deseas abrir;]
+$addTextInput[color;short;Color;6;6;no;;6e00ff;]
+$elseif[$message==transcription]
 $addTextDisplay[**📖 Configurando las transcripciones**]
 $addLabel[tkmConfig-labelTranscription;📚 Activa o Desactiva transcripciones;💡: Al activar las transcripciones recuerda colocar el token del bot]
 $addStringSelect[tkmConfig-menuTranscription;Configurar transcripciones;1;1;;tkmConfig-labelTranscription]
