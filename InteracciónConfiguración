@@ -550,3 +550,22 @@ idSystem: $var[idSystem]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
 ```
 $jsonPretty[4]
+```]
+$sendMessage[
+idConfigG: $var[idConfigG]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idConfigG]]]
+```
+$jsonPretty[4]
+```]
+$sendMessage[
+idPreferences: $var[idPreferences]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idPreferences]]]
+```
+$jsonPretty[4]
+```]
+$sendMessage[
+idMsgG: $var[idMsgG]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idMsgG]]]
+```
+$jsonPretty[4]
+```]
