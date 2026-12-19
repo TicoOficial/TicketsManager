@@ -12,6 +12,7 @@ $var[prefix_addUser;ticket-addUser]
 $var[prefix_blockedUser;ticket-blockedUser]
 $var[prefix_stats;ticket-stats]
 $var[prefix_stats_staff;ticket-staff]
+$var[prefix_blocked_user;ticket-blocked]
 
 
 $c[============================]
@@ -109,10 +110,17 @@ $addTextDisplay[❌ Aún no has configurado ningun rol de staff]
 $stop
 $endif
 
-$addContainer[ticketContainer;6e00ff]
-$addTextDisplay[Abre ticket;ticketContainer]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
+
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
+
+$addContainer[ticketContainer;$replaceText[$replaceText[$checkCondition[$json[msgActivation;color]!=];true;$json[msgActivation;color];-1];false;6e00ff;-1]]
+$addTextDisplay[## $replaceText[$replaceText[$checkCondition[$json[msgActivation;title]!=];true;$json[msgActivation;title];-1];false;🔖 Tickets;-1];ticketContainer]
+$addTextDisplay[$replaceText[$replaceText[$checkCondition[$json[msgActivation;description]!=];true;$json[msgActivation;description];-1];false;Abre ticket segun lo que necesites;-1];ticketContainer]
 $addActionRow[meuTicket;ticketContainer]
-$addStringSelect[tmAction-newTicket;Abre ticket;0;1;no;meuTicket]
+$addStringSelect[tmAction-newTicket;Tickets;0;1;no;meuTicket]
+
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
 
 $var[tico;0]
 $eval[$repeatMessage[$jsonArrayCount[panels];
@@ -179,30 +187,44 @@ $addTextDisplay[
 **Mala:** $progressBar[$json[reviewAttention;bad];$json[reviewAttention;total];10;🟥;⬛] `$calculate[($json[reviewAttention;bad]/$json[reviewAttention;total])*100]%`
 ;stats]
 
-$endif
-
-
-
-
-
-
-
-
-$c[============================]
-$c[AGREGAR USUARIO A UN TICKET]
-$c[============================]
-
-
-
-
-
-$c[============================]
-$c[ELIMINAR USUARIO DE UN TICKET]
-$c[============================]
-
-
-
 
 $c[============================]
 $c[BLOQUEAR USUARIO DEL SISTEMA DE TICKETS]
 $c[============================]
+
+
+$elseif[$message[1]==$var[prefix_blocked_user]]
+$var[id;$sub[$message[2];1]]
+
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]]
+
+$var[idSystem;$json[stId;$var[id]]]
+
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
+
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
+
+$addContainer[blockedUsers;6e00ff]
+$addTextDisplay[## 🚫 Usuarios bloqueados;blockedUsers]
+
+$textSplit[$roleMembersList[1362192050023301330;,;id];,]
+$var[tico;1]
+$eval[$repeatMessage[5;
+$$c[]addSection[$$c[]var[tico\]\;blockedUsers\]
+$$c[]addTextDisplay[<@$$c[]splitText[$$c[]var[tico\]\]>\;$$c[]var[tico\]\]
+$$c[]addButtonCV2[blocked-$$c[]splitText[$$c[]var[tico\]\]\;\;secondary\;false\;ℹ️\;$$c[]var[tico\]\]
+
+$$c[]var[tico\;$$c[]sum[$$c[]var[tico\]\;1\]\]
+]]
+$addSeparator[true;small;blockedUsers]
+$addTextDisplay[pagina 1/20;blockedUsers]
+$addActionRow[blockedPanel;blockedUsers]
+$addButtonCV2[<<;;secondary;false;⏮️;blockedPanel]
+
+$addButtonCV2[<;;secondary;false;⬅️;blockedPanel]
+$addButtonCV2[newBlocked;;primary;false;➕;blockedPanel]
+$addButtonCV2[>;;secondary;false;➡️;blockedPanel]
+$addButtonCV2[>>;;secondary;false;⏭️;blockedPanel]
+
+
+$endif $c[FIN IF $message[1]==$var[prefix_ticketConfig]]
