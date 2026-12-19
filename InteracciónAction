@@ -4,6 +4,14 @@ $textSplit[$customID;-]
 $var[action;$splitText[2]]
 $var[userId;$authorID]
 
+$if[$and[$var[action]==newTicket;$message==]==true]
+$stop
+$endif
+
+$if[$var[action]==staffPanel]
+$var[action;$message]
+$endif
+
 
 $c[============================]
 $c[VERIFICAR SI ES STAFF]
@@ -46,11 +54,12 @@ $addButtonCV2[tmAction-deleteTicket;Eliminar ticket;danger;false;🗑️;actionD
 $sendComponents[$channelID]
 
 $addContainer[reviewAttention;6e00ff]
-$addTextDisplay[## 🌟 Valora la atención recibida;reviewattention]
+$addTextDisplay[## 🌟 Valora la atención recibida;reviewAttention]
 $addActionRow[actionReviewAttention;reviewAttention]
 $addButtonCV2[tmAction-reviewAttention-good;Buena;success;false;;actionReviewAttention]
 $addButtonCV2[tmAction-reviewAttention-regular;Regular;secondary;false;;actionReviewAttention]
 $addButtonCV2[tmAction-reviewAttention-bad;Mala;danger;false;;actionReviewAttention]
+$sendComponents[$channelID]
 $endif $c[FIN IF $var[action]==closedTicket]
 
 
@@ -191,9 +200,9 @@ $var[ticketsCount;$json[ticketsCount]]
 $var[dataPreferences;$getUserVar[ticketsManagerBytico.oficial;$botID;$json[preferences]]]
 
 $jsonParse[$var[dataPreferences]]
-$var[limitServer;$json[limitServer]]
-$var[limitUser;$json[limitUser]]
-$var[limitPanel;$json[limitPanel]]
+$var[limitServer;$replaceText[$replaceText[$checkCondition[$json[limitServer]!=];true;$json[limitServer];-1];false;99;-1]]
+$var[limitUser;$replaceText[$replaceText[$checkCondition[$json[limitUser]!=];true;$json[limitUser];-1];false;99;-1]]
+$var[limitPanel;$replaceText[$replaceText[$checkCondition[$json[limitPanel]!=];true;$json[limitPanel];-1];false;99;-1]]
 $var[ArrayCountFormQuestionG;$jsonArrayCount[formQuestionG]]
 
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$authorID;$var[idSystem]]]
@@ -365,9 +374,12 @@ $addTextDisplay[$replaceText[$replaceText[$checkCondition[$json[msgB;description
 {staff.mention};-1]$var[ticketOpenByColaSystem];newTicket]
 $addSeparator[true;small;newTicket]
 $addActionRow[staffPanel;newTicket]
-$addButtonCV2[tmAction-userInfo-$authorID;Info Usuario;secondary;false;👤;staffPanel]
-$addButtonCV2[tmAction-reclaimTicket;Reclamar ticket;success;false;🙋;staffPanel]
-$addButtonCV2[tmAction-closedTicket;Cerrar ticket;danger;false;🔒;staffPanel]
+$addStringSelect[tmAction-staffPanel-$authorID;Panel de saff;0;1;no;staffPanel]
+$addStringSelectOption[Agregar usuario;modalAddUser;Agregar un usuario a este ticket;➕;no;tmAction-staffPanel-$authorID]
+$addStringSelectOption[Remover usuario;modalRemoveUser;Remueve un usuario de este ticket;➖;no;tmAction-staffPanel-$authorID]
+$addStringSelectOption[Info Usuario;userInfo;Ver la información del usuario;👤;no;tmAction-staffPanel-$authorID]
+$addStringSelectOption[Reclamar ticket;reclaimTicket;Reclama el ticket para atenderlo;🙋;no;tmAction-staffPanel-$authorID]
+$addStringSelectOption[Cerrar ticket;closedTicket;Cierra el ticket;🔒;no;tmAction-staffPanel-$authorID]
 $sendComponents[$var[idChannelTicket];yes]
 
 $setChannelVar[ticketsManagerBytico.oficial;{"systemId":"$var[idSystem]","panelId":"$var[idPanel]","owner":"$authorID","staff":"none"};$var[idChannelTicket]]
@@ -447,16 +459,73 @@ $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
 $if[$jsonExists[reviewAttention]==false]
 $jsonSetJSON[reviewAttention;{"good":"0","regular":"0","bad":"0","total":"0"}]
 $endif
-$jsonSetString[reviewAttention;$var[value];$sum[$json[$var[value]];1]]
-$jsonSetString[reviewAttention;total;$sum[$json[total];1]]
+$jsonSetString[reviewAttention;$var[value];$sum[$json[reviewAttention;$var[value]];1]]
+$jsonSetString[reviewAttention;total;$sum[$json[reviewAttention;total];1]]
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idSystem]]
 
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$authorID;$var[idSystem]]]
 $if[$jsonExists[reviewAttention]==false]
 $jsonSetJSON[reviewAttention;{"good":"0","regular":"0","bad":"0","total":"0"}]
 $endif
-$jsonSetString[reviewAttention;$var[value];$sum[$json[$var[value]];1]]
-$jsonSetString[reviewAttention;total;$sum[$json[total];1]]
+$jsonSetString[reviewAttention;$var[value];$sum[$json[reviewAttention;$var[value]];1]]
+$jsonSetString[reviewAttention;total;$sum[$json[reviewAttention;total];1]]
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$authorID;$var[idSystem]]
 
+$removeAllComponents[$messageID]
 $endif $c[FIN IF $var[action]==reviewAttention]
+
+
+$c[============================]
+$c[MODAL AGREGAR USUARIO AL TICKET]
+$c[============================]
+
+
+$if[$var[action]==modalAddUser]
+$newModal[tmAction-addUser;Agregar usuario]
+$addTextDisplay[**➕ Agregar a un usuario al ticket**]
+$addLabel[labelUserId;Selecciona el usuario;]
+$addUserSelect[userId;Usuarios del servidor;1;1;false;labelUserId]
+$endif $c[FIN IF $var[action]==modalAddUser]
+
+
+$c[============================]
+$c[AGREGAR USUARIO AL TICKET]
+$c[============================]
+
+
+$if[$var[action]==addUser]
+$var[userId;$inputValues[userId;,]]
+$editChannelPerms[$channelID;$var[userId];+readmessages]
+$responseMode[reply]
+$addContainer[addUser;00ff00]
+$addTextDisplay[usuario agregado;addUser]
+
+$endif $c[FIN IF $var[action]==addUser]
+
+
+$c[============================]
+$c[MODAL REMOVER USUARIO DEL TICKET]
+$c[============================]
+
+
+$if[$var[action]==modalRemoveUser]
+$newModal[tmAction-removeUser;Agregar usuario]
+$addTextDisplay[**➕ Agregar a un usuario al ticket**]
+$addLabel[labelUserId;Selecciona el usuario;]
+$addUserSelect[userId;Usuarios del servidor;1;1;false;labelUserId]
+$endif $c[FIN IF $var[action]==modalAddUser]
+
+
+$c[============================]
+$c[AGREGAR USUARIO AL TICKET]
+$c[============================]
+
+
+$if[$var[action]==addUser]
+$var[userId;$inputValues[userId;,]]
+$editChannelPerms[$channelID;$var[userId];+readmessages]
+$responseMode[reply]
+$addContainer[addUser;00ff00]
+$addTextDisplay[usuario agregado;addUser]
+
+$endif $c[FIN IF $var[action]==addUser]
