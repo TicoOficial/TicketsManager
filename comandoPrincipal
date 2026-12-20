@@ -8,11 +8,49 @@ $c[============================]
 
 $var[prefix_ticketConfig;ticket-config]
 $var[prefix_ticketInit;ticket-init]
-$var[prefix_addUser;ticket-addUser]
-$var[prefix_blockedUser;ticket-blockedUser]
 $var[prefix_stats;ticket-stats]
 $var[prefix_stats_staff;ticket-staff]
 $var[prefix_blocked_user;ticket-blocked]
+
+
+$c[============================]
+$c[OBTENER ID DEL SISTEMA DE TICKETS]
+$c[============================]
+
+
+$if[$checkContains[$message[1];$var[prefix_ticketConfig]]==false]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]]
+$if[$isInteger[$message[2]]==false]
+$var[name;$trimSpace[$replaceText[$message;$message[<];;-1]]]
+$var[tico;0]
+$eval[$repeatMessage[$jsonArrayCount[stId];
+$$c[]jsonParse[$$c[]getUserVar[ticketsManagerBytico.oficial\;$$c[]botID\;$$c[]getServerVar[ticketsManagerBytico.oficial\;$$c[]guildID\]\]\]
+$$c[]var[idSystem\;$$c[]json[stId\;$$c[]var[tico\]\]\]
+$$c[]jsonParse[$$c[]getUserVar[ticketsManagerBytico.oficial\;$$c[]botID\;$$c[]json[stId\;$$c[]var[tico\]\]\]\]
+
+$$c[]if[$$c[]toLowercase[$$c[]json[systemName\]\]==$$c[]toLowercase[$$c[]var[name\]\]\]
+$$c[]stop
+$$c[]else
+$$c[]var[idSystem\;\]
+$$c[]endif
+
+$$c[]var[tico\;$$c[]sum[$$c[]var[tico\]\;1\]\]
+]]
+$if[$var[idSystem]==]
+$addContainer[error;ff0000]
+$addTextDisplay[**❌ No existe un sistema de tickets con el nombre "$var[name]"**;error]
+$stop
+$endif
+$else
+$if[$or[$message[2]>$jsonArrayCount[stId];$message[2]<1]==true]
+$addContainer[error;ff0000]
+$addTextDisplay[**❌ No existe un sistema de tickets con el ID "$message[2]"**;error]
+$stop
+$endif
+$var[id;$sub[$message[2];1]]
+$var[idSystem;$json[stId;$var[id]]]
+$endif
+$endif $c[FIN IF $checkContains[$message[1];$var[prefix_ticketConfig]]==false]
 
 
 $c[============================]
@@ -80,33 +118,27 @@ $addButtonCV2[tmV1AdmSystems-btnDeleteSystemTicket;Eliminar Sistema;danger;$if[$
 
 
 $c[============================]
-$c[ACTIVACION DE SISTEMA DE TICKET]
+$c[ACTIVACIÓN DE SISTEMA DE TICKET]
 $c[============================]
 
 
 $elseif[$message[1]==$var[prefix_ticketInit]]
-$var[id;$sub[$message[2];1]]
-
-$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]]
-
-$var[idSystem;$json[stId;$var[id]]]
-
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
 
 $if[$jsonArrayCount[panels]<1]
 $addContainer[error;ff0000]
-$addTextDisplay[❌ Aún no has creado ningún panel de ticket]
+$addTextDisplay[❌ Aún no has creado ningún panel de ticket;error]
 $stop
 $endif
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
 $if[$channelExists[$json[categoryG]]==false]
 $addContainer[error;ff0000]
-$addTextDisplay[❌ Aún no has configurado la categoria principal]
+$addTextDisplay[❌ Aún no has configurado la categoria principal;error]
 $stop
 $endif
 $if[$jsonArrayCount[roleStaff]<1]
 $addContainer[error;ff0000]
-$addTextDisplay[❌ Aún no has configurado ningun rol de staff]
+$addTextDisplay[❌ Aún no has configurado ningun rol de staff;error]
 $stop
 $endif
 
@@ -118,7 +150,7 @@ $addContainer[ticketContainer;$replaceText[$replaceText[$checkCondition[$json[ms
 $addTextDisplay[## $replaceText[$replaceText[$checkCondition[$json[msgActivation;title]!=];true;$json[msgActivation;title];-1];false;🔖 Tickets;-1];ticketContainer]
 $addTextDisplay[$replaceText[$replaceText[$checkCondition[$json[msgActivation;description]!=];true;$json[msgActivation;description];-1];false;Abre ticket segun lo que necesites;-1];ticketContainer]
 $addActionRow[meuTicket;ticketContainer]
-$addStringSelect[tmAction-newTicket;Tickets;0;1;no;meuTicket]
+$addStringSelect[tmAction-newTicket;Tickets;1;1;no;meuTicket]
 
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
 
@@ -141,12 +173,6 @@ $c[============================]
 
 
 $elseif[$message[1]==$var[prefix_stats]]
-$var[id;$sub[$message[2];1]]
-
-$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]]
-
-$var[idSystem;$json[stId;$var[id]]]
-
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
 
 $if[$jsonExists[reviewAttention]==false]
@@ -162,12 +188,6 @@ $addTextDisplay[
 ;stats]
 
 $elseif[$message[1]==$var[prefix_stats_staff]]
-$var[id;$sub[$message[2];1]]
-
-$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]]
-
-$var[idSystem;$json[stId;$var[id]]]
-
 $try
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$authorID;$var[idSystem]]]
 $catch
@@ -194,37 +214,15 @@ $c[============================]
 
 
 $elseif[$message[1]==$var[prefix_blocked_user]]
-$var[id;$sub[$message[2];1]]
-
-$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]]
-
-$var[idSystem;$json[stId;$var[id]]]
-
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
 
-$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
-
 $addContainer[blockedUsers;6e00ff]
-$addTextDisplay[## 🚫 Usuarios bloqueados;blockedUsers]
+$addTextDisplay[**🚫 Panel de bloqueo de usuarios**
 
-$textSplit[$roleMembersList[1362192050023301330;,;id];,]
-$var[tico;1]
-$eval[$repeatMessage[5;
-$$c[]addSection[$$c[]var[tico\]\;blockedUsers\]
-$$c[]addTextDisplay[<@$$c[]splitText[$$c[]var[tico\]\]>\;$$c[]var[tico\]\]
-$$c[]addButtonCV2[blocked-$$c[]splitText[$$c[]var[tico\]\]\;\;secondary\;false\;ℹ️\;$$c[]var[tico\]\]
-
-$$c[]var[tico\;$$c[]sum[$$c[]var[tico\]\;1\]\]
-]]
+Usuarios bloqueados: `$replaceText[$replaceText[$checkCondition[$json[blockedCount]!=];true;$json[blockedCount];-1];false;0;-1]`;blockedUsers]
 $addSeparator[true;small;blockedUsers]
-$addTextDisplay[pagina 1/20;blockedUsers]
 $addActionRow[blockedPanel;blockedUsers]
-$addButtonCV2[<<;;secondary;false;⏮️;blockedPanel]
-
-$addButtonCV2[<;;secondary;false;⬅️;blockedPanel]
-$addButtonCV2[newBlocked;;primary;false;➕;blockedPanel]
-$addButtonCV2[>;;secondary;false;➡️;blockedPanel]
-$addButtonCV2[>>;;secondary;false;⏭️;blockedPanel]
-
+$addButtonCV2[tmAction-blockedModal-$var[idSystem];Bloquear usuario;secondary;false;🚫;blockedPanel]
+$addButtonCV2[tmAction-unBlockedModal-$var[idSystem];Desbloquear usuario;secondary;false;⛔;blockedPanel]
 
 $endif $c[FIN IF $message[1]==$var[prefix_ticketConfig]]
