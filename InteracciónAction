@@ -18,7 +18,7 @@ $c[VERIFICAR SI ES STAFF]
 $c[============================]
 
 
-$if[$and[$var[action]!=newTicket;$var[action]!=questions]==true]
+$if[$and[$var[action]!=newTicket;$var[action]!=questions;$checkContains[$var[action];blocked;unBlocked]==false]==true]
 $jsonParse[$getChannelVar[ticketsManagerBytico.oficial;$channelID]]
 
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[systemId]]]
@@ -29,7 +29,11 @@ $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
 
 $var[roleStaff;$replaceText[$replaceText[$replaceText[$replaceText[$json[roleStaff];";;-1];[;;-1];\];;-1];,;\;;-1]]
 
+$try
 $var[isStaff;$hasAnyRole[$guildID;$authorID;$unescape[$var[roleStaff]]]]
+$catch
+$var[isStaff;false]
+$endtry
 $endif
 
 
@@ -161,13 +165,13 @@ $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$authorID;$var[idSystem]]]
 $if[$json[blocked;state]==true]
 $if[$json[blocked;duration]>$getTimestamp]
 $addContainer[blocked;ff0000]
-$addTextDisplay[## ❌ Bloqueado;blocked]
+$addTextDisplay[## 🚫 Bloqueado;blocked]
 $addTextDisplay[Estás bloqueado de este sistema de tickets
 
 **Staff:** <@$json[blocked;staff]>
 **Razón:** $json[blocked;reason]
 **Fecha:** $json[blocked;date]
-**Tiempo restante:** $formatDuration[$json[blocked;duration]]
+**Termina:** <t:$json[blocked;duration]:R>
 ;blocked]
 $stop
 $else
@@ -329,7 +333,8 @@ $c[============================]
 $if[$var[action]==ticketOpen]
 $defer
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
-$jsonSetString[ticketsCount;$sum[$json[ticketsCount];1]]
+$var[ticketsCountSystem;$sum[$json[ticketsCount];1]]
+$jsonSetString[ticketsCount;$var[ticketsCountSystem]]
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idSystem]]
 
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$authorID;$var[idSystem]]]
@@ -351,11 +356,11 @@ $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
 $var[idCategory;$json[categoryG]]
 $endif
-$var[nameTicket;$json[nameTicket]]
+$var[nameTicket;$replaceText[$replaceText[$checkCondition[$json[nameTicket]!=];true;$json[nameTicket];-1];false;{panel.icon}{owner_ticket.name};-1]]
 
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idPanel]]]
 
-$var[normalizeNameTicket;$trimSpace[$toLowercase[$replaceText[$replaceText[$replaceText[$replaceText[$replaceText[$var[nameTicket];{panel.icon};$json[panelIcon];-1];{panel.name};$json[panelName];-1];{ticket.number};7777;-1];{owner_ticket.name};$nickname;-1]; ;-;-1]]]]
+$var[normalizeNameTicket;$trimSpace[$toLowercase[$replaceText[$replaceText[$replaceText[$replaceText[$replaceText[$var[nameTicket];{panel.icon};$json[panelIcon];-1];{panel.name};$json[panelName];-1];{ticket.number};$var[ticketsCountSystem];-1];{owner_ticket.name};$nickname;-1]; ;-;-1]]]]
 
 $var[nameTicketDefault;systembyticooficial]
 
@@ -495,10 +500,21 @@ $c[============================]
 
 $if[$var[action]==addUser]
 $var[userId;$inputValues[userId;,]]
+
+$jsonParse[$getChannelVar[ticketsManagerBytico.oficial;$channelID]]
+
+$if[$jsonExists[users]==false]
+$jsonArray[users]
+$endif
+
+$jsonArrayAppend[users;systembyticooficial]
+$jsonSetString[users;$sub[$jsonArrayCount[users];1];$var[userId]]
+$setChannelVar[ticketsManagerBytico.oficial;$jsonStringify;$channelID]
+
 $editChannelPerms[$channelID;$var[userId];+readmessages]
 $responseMode[reply]
 $addContainer[addUser;00ff00]
-$addTextDisplay[usuario agregado;addUser]
+$addTextDisplay[Usuario <$var[userId]> agregado al ticket correctamente;addUser]
 
 $endif $c[FIN IF $var[action]==addUser]
 
@@ -509,23 +525,183 @@ $c[============================]
 
 
 $if[$var[action]==modalRemoveUser]
+$if[$jsonArrayCount[users]<=10]
 $newModal[tmAction-removeUser;Agregar usuario]
-$addTextDisplay[**➕ Agregar a un usuario al ticket**]
+$addTextDisplay[**➖ Remover a un usuario del ticket**]
+$jsonParse[$getChannelVar[ticketsManagerBytico.oficial;$channelID]]
+$if[$jsonArrayCount[users]>0]
 $addLabel[labelUserId;Selecciona el usuario;]
-$addUserSelect[userId;Usuarios del servidor;1;1;false;labelUserId]
-$endif $c[FIN IF $var[action]==modalAddUser]
+$addStringSelect[userId;Usuarios agregados;1;1;false;labelUserId]
+
+$jsonParse[$getChannelVar[ticketsManagerBytico.oficial;$channelID]]
+$var[tico;0]
+$eval[$repeatMessage[$jsonArrayCount[users];
+$$c[]addStringSelectOption[$$c[]username[$$c[]json[users\;$$c[]var[tico\]\]\]\;$$c[]var[userId\]-$$c[]var[tico\]\;Toca para remover este usuario del ticket\;👤\;\;userId\]
+$$c[]var[tico\;$$c[]sum[$$c[]var[tico\]\;1\]\]
+]]
+$else
+$addTextDisplay[-# ⛔ Aún no se ha agregado un usuario al ticket]
+$endif
+$else
+$addContainer[error;ff0000]
+$addTextDisplay[**❌ Limite de usuarios alcanzado `10/10`**]
+$stop
+$endif
+$endif $c[FIN IF $var[action]==modalRemoveUser]
 
 
 $c[============================]
-$c[AGREGAR USUARIO AL TICKET]
+$c[REMOVER USUARIO DEL TICKET]
 $c[============================]
 
 
-$if[$var[action]==addUser]
-$var[userId;$inputValues[userId;,]]
-$editChannelPerms[$channelID;$var[userId];+readmessages]
+$if[$var[action]==removeUser]
+$textSplit[$inputValues[userId;,];-]
+$var[userId;$splitText[1]]
+$var[userIndex;$splitText[2]]
+$jsonParse[$getChannelVar[ticketsManagerBytico.oficial;$channelID]]
+$jsonUnset[users;$var[userIndex]]
+$setChannelVar[ticketsManagerBytico.oficial;$jsonStringify;$channelID]
+
+$editChannelPerms[$channelID;$var[userId];-readmessages]
 $responseMode[reply]
 $addContainer[addUser;00ff00]
-$addTextDisplay[usuario agregado;addUser]
+$addTextDisplay[Usuario <$var[userId]> removido ticket correctamente;addUser]
 
-$endif $c[FIN IF $var[action]==addUser]
+$endif $c[FIN IF $var[action]==removeUser]
+
+
+$c[============================]
+$c[MODAL BLOQUEAR USUARIO DEL SISTEMA DE TICKETS]
+$c[============================]
+
+
+$if[$var[action]==blockedModal]
+$var[idSystem;$splitText[3]]
+$newModal[tmAction-blockedUser-$var[idSystem];Bloquear usuario]
+$addTextDisplay[**🚫 Bloquear usuario del sistema de tickets**]
+$addLabel[labelBlockedUser;👤 Selecciona el usuario a bloquear;]
+$addUserSelect[userId;Usuarios del servidor;1;1;false;labelBlockedUser]
+$addTextInput[reason;short;❓ Razón;1;100;yes;;Ejm: Mal uso del sistema;]
+$addTextInput[duration;short;⌛ Duración;2;4;yes;;Ejm: 7d;💡: s=Segundos, m=Minutos, h=Horas, d=Días]
+$endif $c[FIN IF $var[action]==blockedModal]
+
+
+$c[============================]
+$c[BLOQUEAR USUARIO DEL SISTEMA DE TICKETS]
+$c[============================]
+
+
+$if[$var[action]==blockedUser]
+$var[idSystem;$splitText[3]]
+$var[userId;$inputValues[userId;,]]
+
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$var[userId];$var[idSystem]]]
+
+$if[$jsonExists[blocked]==false]
+$jsonSetJSON[blocked;{}]
+$endif
+
+$if[$json[blocked;state]==true]
+$responseMode[reply]
+$ephemeral
+$addContainer[blockedUser;ff0000]
+$addTextDisplay[**❌ El usuario <@$var[userId]> ya está bloqueado**;blockedUser]
+$stop
+$endif
+
+$c[NORMALIZAR TIEMPO DE DURACIÓN]
+$textSplit[$input[duration];]
+$var[time;$splitText[$getTextSplitLength]]
+$removeSplitTextElement[$getTextSplitLength]
+$var[duration;$joinSplitText[]]
+
+$if[$or[$isInteger[$var[duration]]==false;$checkContains[$toLowercase[$var[time]];s;m;h;d]==false]==true]
+$responseMode[reply]
+$ephemeral
+$addContainer[blockedUser;ff0000]
+$addTextDisplay[**❌ Formato de duración no válido**
+-# Ejm: 7d, 2h, ect...;blockedUser]
+$stop
+$endif
+
+$var[timeDuration;$replaceText[$replaceText[$replaceText[$replaceText[$toLowercase[$var[time]];s;1;-1];m;60;-1];h;3600;-1];d;86400;-1]]
+
+$var[duration;$calculate[($getTimestamp+($var[timeDuration]*$var[duration]))]]
+
+$jsonSetString[blocked;state;true]
+$jsonSetString[blocked;staff;$authorID]
+$jsonSetString[blocked;reason;$input[reason]]
+$jsonSetString[blocked;duration;$var[duration]]
+$jsonSetString[blocked;date;<t:$parseDate[$date]:F>]
+
+$setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$var[userId];$var[idSystem]]
+
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
+
+$if[$json[blockedCount]==]
+$jsonSetString[blockedCount;0]
+$endif
+$jsonSetString[blockedCount;$sum[$json[blockedCount];1]]
+$setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idSystem]]
+
+$responseMode[reply]
+$ephemeral
+$addContainer[blockedUser;00ff00]
+$addTextDisplay[🚫 Usuario <@$var[userId]> bloqueado correctamente;blockedUser]
+$endif $c[FIN IF $var[action]==blockedUser]
+
+
+$c[============================]
+$c[MODAL DESBLOQUEAR USUARIO DEL SISTEMA DE TICKETS]
+$c[============================]
+
+
+$if[$var[action]==unBlockedModal]
+$var[idSystem;$splitText[3]]
+$newModal[tmAction-unBlockedUser-$var[idSystem];Desbloquear usuario]
+$addTextDisplay[**🚫 Desbloquear usuario del sistema de tickets**]
+$addLabel[labelUnBlockedUser;👤 Selecciona el usuario a desbloquear;]
+$addUserSelect[userId;Usuarios del servidor;1;1;false;labelUnBlockedUser]
+$endif $c[FIN IF $var[action]==unBlockedModal]
+
+
+$c[============================]
+$c[DESBLOQUEAR USUARIO DEL SISTEMA DE TICKETS]
+$c[============================]
+
+
+$if[$var[action]==unBlockedUser]
+$var[idSystem;$splitText[3]]
+$var[userId;$inputValues[userId;,]]
+
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$var[userId];$var[idSystem]]]
+
+$if[$jsonExists[blocked]==false]
+$jsonSetJSON[blocked;{}]
+$endif
+
+$if[$or[$json[blocked;state]==false;$json[blocked;state]==]==true]
+$responseMode[reply]
+$ephemeral
+$addContainer[unBlockedUser;ff0000]
+$addTextDisplay[**❌ El usuario <@$var[userId]> no está bloqueado**;unBlockedUser]
+$stop
+$endif
+
+$jsonSetString[blocked;state;false]
+$setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$var[userId];$var[idSystem]]
+
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
+
+$if[$json[blockedCount]==]
+$jsonSetString[blockedCount;0]
+$endif
+$jsonSetString[blockedCount;$sub[$json[blockedCount];1]]
+$setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idSystem]]
+
+$responseMode[reply]
+$ephemeral
+$addContainer[unBlockedUser;00ff00]
+$addTextDisplay[🚫 Usuario <@$var[userId]> desbloqueado correctamente;unBlockedUser]
+$endif $c[FIN IF $var[action]==unBlockedUser]
