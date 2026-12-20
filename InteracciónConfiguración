@@ -367,7 +367,7 @@ $c[REMOVER ROL STAFF]
 
 $if[$inputValues[tkmConfig-menuRoleStaffRemove;,]!=]
 $var[roleStaff;$inputValues[tkmConfig-menuRoleStaffRemove;,]]
-$jsonUnset[roleStaff;$var[roleStaff]]
+$jsonUnset[roleStaff;$jsonArrayIndex[roleStaff;$var[roleStaff]]]
 
 $editChannelPerms[$json[categoryG];$var[roleStaff];-readmessages]
 $endif
