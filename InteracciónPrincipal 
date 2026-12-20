@@ -508,7 +508,7 @@ $addStringSelect[tkmConfig-menuRoleStaffRemove;Remover un rol de staff;;;
 
 $var[tico;0]
 $eval[$repeatMessage[$jsonArrayCount[roleStaff];
-$$c[]addStringSelectOption[$$c[]roleName[$$c[]json[roleStaff\;$$c[]var[tico\]\]\]\;$$c[]var[tico\]\;\;\;\;tkmConfig-menuRoleStaffRemove\]
+$$c[]addStringSelectOption[$$c[]roleName[$$c[]json[roleStaff\;$$c[]var[tico\]\]\]\;$$c[]json[roleStaff\;$$c[]var[tico\]\]\;\;\;\;tkmConfig-menuRoleStaffRemove\]
 
 $$c[]var[tico\;$$c[]sum[$$c[]var[tico\]\;1\]\]
 ]]
