@@ -1,5 +1,5 @@
 $nomention
-$defer
+$onlyIf[$checkContains[$customID;$authorID]==true;]
 $textSplit[$customID;-]
 $sendMessage[$customID]
 $var[configOption;$splitText[3]]
@@ -10,41 +10,78 @@ $var[idPreferences;$json[preferences]]
 $var[idMsgG;$json[msgG]]
 
 
+$if[$message==configdeptActu]
+$var[idDept;$splitText[5]]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idDept]]]
+$responseMode[edit]
+$addContainer[configDept;6e00ff]
+$addTextDisplay[## 🏷️ Configurar departamento de ticket;configDept]
+$addTextDisplay[Configura a tu gusto este departamento
+
+**🏷️ Dept Icono:** $json[deptIcon]
+**✏️ Dept Nombre:** $json[deptName]
+**📝 Dept Descripción:** $json[deptDescription]
+
+**📂 Categoria:** $replaceText[$replaceText[$checkCondition[$json[categoryDept]!=];true;<#$json[categoryDept]>;-1];false;No configurado;-1]
+**✉️ Canal de logs:** $replaceText[$replaceText[$checkCondition[$json[channelLogsDept]!=];true;<#$json[channelLogsDept]>;-1];false;No configurado;-1]
+
+**🔧 ¿Roles permitidos?:** $replaceText[$replaceText[$checkCondition[$jsonArrayCount[allowedRole]>0];true;Sí, `$jsonArrayCount[allowedRole]` configurados;-1];false;No configurado;-1]
+**📚 ¿Preguntas al abrir ticket?:** $replaceText[$replaceText[$checkCondition[$jsonArrayCount[formQuestionD]>0];true;Sí, `$jsonArrayCount[formQuestionD]` configuradas;-1];false;No configurado;-1]
+ 
+<@&1362191568727052288>
+
+ID MENU: $message
+ID SYSTMA PADRE: $var[idSystem]
+ID PANEL: $var[idDept]
+ID EN ARRAY: $splitText[2]
+;configDept]
+$addSeparator[true;small;configDept]
+$addActionRow[actionMenu;configDept]
+$addStringSelect[tkmConfig-bytico.oficial-menuConfigDept-$var[idSystem]-$var[idDept]-$authorID;⚙️ Configura este dept de ticket;1;1;;actionMenu]
+$addStringSelectOption[Estilo visual;deptStyle;Edita el icono, nombre y descripción de este panel de ticket;🔖;no;tkmConfig-bytico.oficial-menuConfigDept-$var[idSystem]-$var[idDept]-$authorID]
+$addStringSelectOption[Configuración del dept;deptConfig;Configura una categoría y/o canal de logs en este dept;🗃️;no;tkmConfig-bytico.oficial-menuConfigDept-$var[idSystem]-$var[idDept]-$authorID]
+$addStringSelectOption[Mensaje de bienvenida;deptMsgB;
+Configura un mensaje al abrir ticket en este dept;👋;no;tkmConfig-bytico.oficial-menuConfigDept-$var[idSystem]-$var[idDept]-$authorID]
+$addStringSelectOption[Roles permitidos;deptAllowedRole;Roles que solo podrán abrir ticket en este panel;🔧;no;tkmConfig-bytico.oficial-menuConfigDept-$var[idSystem]-$var[idDept]-$authorID]
+$addStringSelectOption[Preguntas al abrir ticket;deptFormQuestionD;Añade, edita, elimina preguntas al abrir ticket en este dept;📚;no;tkmConfig-bytico.oficial-menuConfigDept-$var[idSystem]-$var[idDept]-$authorID]
+$addStringSelectOption[Actualizar datos;configdeptActu;Actualiza el mensaje con los nuevos datos;🔄;no;tkmConfig-bytico.oficial-menuConfigDept-$var[idSystem]-$var[idDept]-$authorID]
+$addStringSelectOption[Eliminar;deptDelete;Elimina este dept del sistema de ticket;🗑️;no;tkmConfig-bytico.oficial-menuConfigDept-$var[idSystem]-$var[idDept]-$authorID]
+$stop
+$endif
+
+
 $c[============================]
 $c[CONFIGURACIÓN MODAL DEL PANEL]
 $c[============================]
 
 
-$if[$var[configOption]==menuConfigPanel]
-$var[idPanel;$splitText[5]]
-$if[$checkContains[$json[panels];$var[idPanel]]==false]
+$if[$var[configOption]==menuConfigDept]
+$var[idDept;$splitText[5]]
+$if[$checkContains[$json[depts];$var[idDept]]==false]
 $sendMessage[❌ ESTE PANEL YA NO EXISTE]
 $stop
 $endif
-$newModal[tkmConfig-bytico.oficial-config$message-$var[idSystem]-$var[idPanel];Configurando Panel]
+$newModal[tkmConfig-$authorID-config$message-$var[idSystem]-$var[idDept];Configurando Dept]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idDept]]]
 $var[option;$message]
-$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idPanel]]]
-
-$if[$var[option]==panelStyle]
-$addTextDisplay[**🔖 Configurando estilo visual del panel**]
-$addTextInput[panelIcon;short;🆘 Icono del panel;1;30;no;;Ejemplo: 🆘;]
-$addTextInput[panelName;short;🪪 Nombre del panel;1;100;no;;Ejemplo: Soporte;]
-$addTextInput[panelDescription;paragraph;📝 Descripción del panel;1;100;no;;Ejemplo: Abre ticket acá para solcitar ayuda;]
-
-$elseif[$var[option]==panelConfig]
-$addTextDisplay[**🗃️ Configurando categoría y canal de logs de este panel**]
-$addLabel[labelCategory;📂 Selecciona una categoría;💡: Los tickets de este panel, se abrirán en esta categoría]
+$if[$var[option]==deptStyle]
+$addTextDisplay[**🏷️ Configurando estilo visual del departamento**]
+$addTextInput[deptIcon;short;$json[deptIcon] Icono del dept;1;30;no;;Ejemplo: $json[deptIcon];]
+$addTextInput[deptName;short;🪪 Nombre del dept;1;100;no;;Ejemplo: Soporte;]
+$addTextInput[deptDescription;paragraph;📝 Descripción del dept;1;100;no;;Ejemplo: Abre ticket acá para solcitar ayuda;]
+$elseif[$var[option]==deptConfig]
+$addTextDisplay[**🗃️ Configurando categoría y canal de logs de este departamento**]
+$addLabel[labelCategory;📂 Selecciona una categoría;💡: Los tickets de este dept, se abrirán en esta categoría]
 $addChannelSelect[menuCategory;Categorias del servidor;0;1;no;labelCategory;category]
-$addLabel[labelChannelLogs;✉️ Selecciona un canal;💡: Los logs de este panel se enviará en este canal]
+$addLabel[labelChannelLogs;✉️ Selecciona un canal;💡: Los logs de este dept se enviará en este canal]
 $addChannelSelect[menuChannelLogs;Categorias del servidor;0;1;no;labelChannelLogs;text]
 
-$elseif[$var[option]==panelMsgB]
+$elseif[$var[option]==deptMsgB]
 $addTextDisplay[**👋 Configurando mensaje de bienvenida del panel de ticket**]
-$addTextInput[title;short;Título;1;30;no;;Ejemplo: 🆕 Nuevo ticket;💡: Título del embed]
-$addTextInput[description;paragraph;Descripción;1;1000;no;;Ejemplo: {owner_ticket.mention} En breve el staff te atendera {staff.mention};]
+$addTextInput[text;paragraph;Descripción;1;1000;no;;Ejemplo: {owner_ticket.mention} En breve el staff te atendera {staff.mention};]
 $addTextInput[color;short;Color del embed;6;6;no;;Ejemplo: 6e00ff;]
 
-$elseif[$var[option]==panelAllowedRole]
+$elseif[$var[option]==deptAllowedRole]
 $addTextDisplay[**🔧 Configurando roles que podrán que solo podrán abrir ticket en este panel**]
 
 $addLabel[labelAllwedRole;✅ Agrega un nuevo rol;💡: Role necesario para abrir ticket en este panel]
@@ -64,15 +101,15 @@ $else
 $addTextDisplay[-# ⛔ No hay roles que remover]
 $endif
 
-$elseif[$var[option]==panelFormQuestionP]
-$addTextDisplay[**📚 Configurando las preguntas al abrir ticket**]
+$elseif[$var[option]==deptFormQuestionD]
+$addTextDisplay[**📚 Configurando las preguntas al abrir ticket en este dept**]
 $addLabel[labelForm;📌 Selecciona una pregunta o acción;]
 $addStringSelect[menuForm;Preguntas y acciones;1;1;;labelForm]
 $addStringSelectOption[Añadir nueva pregunta;newQuestion;Crea una pregunta nueva;✅;;menuForm]
 
 $var[tico;0]
-$eval[$repeatMessage[$jsonArrayCount[formQuestionP];
-$$c[]addStringSelectOption[$$c[]json[formQuestionP\;$$c[]var[tico\]\;question\]\;editQuestion-$$c[]var[tico\]\;Toca para editar o eliminar esta pregunta\;❓\;\;menuForm\]
+$eval[$repeatMessage[$jsonArrayCount[formQuestionD];
+$$c[]addStringSelectOption[$$c[]json[formQuestionD\;$$c[]var[tico\]\;question\]\;editQuestion-$$c[]var[tico\]\;Toca para editar o eliminar esta pregunta\;❓\;\;menuForm\]
 
 $$c[]var[tico\;$$c[]sum[$$c[]var[tico\]\;1\]\]
 ]]
@@ -89,69 +126,66 @@ $addStringSelectOption[Respuesta larga;paragraph;Párrafo largo;📝;;menuStyle]
 $addLabel[labelDeleteQuestion;🗑️ Eliminar pregunta seleccionada;💡: Marcar solo si deseas eliminarla en vez de editar su texto]
 $addCheckbox[deleteQuestion;false;labelDeleteQuestion]
 
-$elseif[$var[option]==panelDelete]
+$elseif[$var[option]==deptDelete]
 $addTextDisplay[**🗑️ Eliminando panel de ticket**]
-$addLabel[labelDeletPanel;¿Estás seguro de Eliminar este panel?;💡: Esto eliminará el panel y toda su configuración]
-$addCheckbox[deletePanel;false;labelDeletPanel]
+$addLabel[labelDeletDept;¿Estás seguro de Eliminar este dept?;💡: Esto eliminará el dept y toda su configuración]
+$addCheckbox[deleteDept;false;labelDeletDept]
 
-$endif $c[FIN IF ==panelStyle]
-
-
-
+$endif $c[FIN IF ==deptStyle]
 $stop
-$endif $c[FIN IF ==modalPanelConfig]
+$endif $c[FIN IF ==modalDeptConfig]
 
 
 $c[============================]
-$c[CONFIGURACIÓN DEL PANEL (GUARDAR DATOS)]
+$c[CONFIGURACIÓN DEL DEPT (GUARDAR DATOS)]
 $c[============================]
+$defer
 
-
-$if[$checkContains[$var[configOption];configpanel]==true]
+$if[$checkContains[$var[configOption];configdept]==true]
 $responseMode[reply]
-$var[idPanelSystem;$splitText[5]]
+$var[idDeptSystem;$splitText[5]]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$splitText[5]]]
 
-$if[$var[configOption]==configpanelStyle]
+$if[$var[configOption]==configdeptStyle]
 
-$jsonSetString[panelIcon;$replaceText[$replaceText[$checkCondition[$input[panelIcon]!=];true;$input[panelIcon];-1];false;$json[panelIcon];-1]]
+$jsonSetString[deptIcon;$replaceText[$replaceText[$checkCondition[$input[deptIcon]!=];true;$input[deptIcon];-1];false;$json[deptIcon];-1]]
 
-$jsonSetString[panelName;$replaceText[$replaceText[$checkCondition[$input[panelName]!=];true;$input[panelName];-1];false;$json[panelName];-1]]
+$jsonSetString[deptName;$replaceText[$replaceText[$checkCondition[$input[deptName]!=];true;$input[deptName];-1];false;$json[deptName];-1]]
 
-$jsonSetString[panelDescription;$replaceText[$replaceText[$checkCondition[$input[panelDescription]!=];true;$input[panelDescription];-1];false;$json[panelDescription];-1]]
+$jsonSetString[deptDescription;$replaceText[$replaceText[$checkCondition[$input[deptDescription]!=];true;$input[deptDescription];-1];false;$json[deptDescription];-1]]
+$responseMode[reply]
 $ephemeral
 $addContainer[success;00ff00]
-$addTextDisplay[🔖 Estilo del panel configurado correctamente;success]
+$addTextDisplay[🏷️ Estilo del departamento configurado correctamente;success]
 
-$elseif[$var[configOption]==configpanelConfig]
+$elseif[$var[configOption]==configdeptConfig]
 
-$var[idCategoryPanel;$inputValues[menuCategory;,]]
-$var[idChannelLogsPanel;$inputValues[menuChannelLogs;,]]
+$var[idCategoryDept;$inputValues[menuCategory;,]]
+$var[idChannelLogsDept;$inputValues[menuChannelLogs;,]]
 
-$jsonSetString[categoryPanel;$replaceText[$replaceText[$checkCondition[$var[idCategoryPanel]!=];true;$var[idCategoryPanel];-1];false;$json[categoryPanel];-1]]
+$jsonSetString[categoryDept;$replaceText[$replaceText[$checkCondition[$var[idCategoryDept]!=];true;$var[idCategoryDept];-1];false;$json[categoryDept];-1]]
 
-$jsonSetString[channelLogsPanel;$replaceText[$replaceText[$checkCondition[$var[idChannelLogsPanel]!=];true;$var[idChannelLogsPanel];-1];false;$json[channelLogsPanel];-1]]
+$jsonSetString[channelLogsDept;$replaceText[$replaceText[$checkCondition[$var[idChannelLogsDept]!=];true;$var[idChannelLogsDept];-1];false;$json[channelLogsDept];-1]]
 $ephemeral
 $addContainer[success;00ff00]
-$addTextDisplay[🗃️ Configurado correctamente;success]
+$addTextDisplay[🗃️ Departamento configurado correctamente;success]
 
-$elseif[$var[configOption]==configpanelMsgB]
-$jsonSetString[msgB;title;$replaceText[$replaceText[$checkCondition[$input[title]!=];true;$input[title];-1];false;$json[msgB;title];-1]]
+$elseif[$var[configOption]==configdeptMsgB]
 
-$jsonSetString[msgB;description;$replaceText[$replaceText[$checkCondition[$input[description]!=];true;$input[description];-1];false;$json[msgB;description];-1]]
+$jsonSetString[msgB;text;$replaceText[$replaceText[$checkCondition[$input[text]!=];true;$input[text];-1];false;$json[msgB;text];-1]]
 
 $jsonSetString[msgB;color;$replaceText[$replaceText[$checkCondition[$input[color]!=];true;$input[color];-1];false;$json[msgB;color];-1]]
 $ephemeral
 $addContainer[success;00ff00]
 $addTextDisplay[📝 Mensaje de bienvenida configurado correctamente;success]
 
-$elseif[$var[configOption]==configpanelAllowedRole]
+$elseif[$var[configOption]==configdeptAllowedRole]
 
 $c[AÑADIR ROL PERMITIDO]
 
 $if[$jsonArrayCount[allowedRole]>4]
 $ephemeral
-$addContainer[error;ff000]
+$addContainer[error;ff0000]
 $addTextDisplay[❌ Limite roles alcanzado **5/5**;error]
 $stop
 $endif
@@ -169,28 +203,28 @@ $if[$var[idRoleRemove]!=]
 $jsonUnset[allowedRole;$var[idRoleRemove]]
 $endif
 
-$elseif[$var[configOption]==configpanelFormQuestionP]
-$var[idPanelSystem;$splitText[5]]
-$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idPanelSystem]]]
+$elseif[$var[configOption]==configdeptFormQuestionD]
+$var[idDeptSystem;$splitText[5]]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idDeptSystem]]]
 
 $var[action;$inputValues[menuForm;,]]
 $textSplit[$var[action];-]
 $if[$var[action]==clearQuestions]
-$jsonArray[formQuestionP]
+$jsonArray[formQuestionD]
 $ephemeral
 $addContainer[success;00ff00]
-$addTextDisplay[✅ Se ha limpiado El formulario correctamente]
+$addTextDisplay[✅ Se ha limpiado El formulario correctamente;success]
 
 $elseif[$and[$splitText[1]==editQuestion;$input[deleteQuestion]==true]==true]
-$jsonUnset[formQuestionP;$splitText[2]]
+$jsonUnset[formQuestionD;$splitText[2]]
 $ephemeral
 $addContainer[success;00ff00]
-$addTextDisplay[🗑️ La pregunta seleccionada fué borrada correctamente]
+$addTextDisplay[🗑️ La pregunta seleccionada fué borrada correctamente;success]
 
 $elseif[$and[$splitText[1]==editQuestion;$input[question]==]==true]
 $ephemeral
 $addContainer[error;ff0000]
-$addTextDisplay[❌ La pregunta no se puedo editar porque está vacía]
+$addTextDisplay[❌ La pregunta no se puedo editar porque está vacía;error]
 
 $elseif[$and[$splitText[1]==editQuestion;$input[question]!=]==true]
 $var[questionStyle;$replaceText[$replaceText[$checkCondition[$inputValues[menuStyle;,]==];true;short;-1];false;$json[formQuestionP;$splitText[2];style];-1]]
@@ -206,36 +240,36 @@ $addTextDisplay[❌ No se puedo añadir la Nueva pregunta porque está vacía]
 
 $elseif[$and[$var[action]==newQuestion;$input[question]!=]==true]
 $var[questionStyle;$replaceText[$replaceText[$checkCondition[$inputValues[menuStyle;,]==];true;short;-1];false;$inputValues[menuStyle;,];-1]]
-$jsonArrayAppendJSON[formQuestionP;{"question":"$input[question]","style":"$var[questionStyle]"}]
+$jsonArrayAppendJSON[formQuestionD;{"question":"$input[question]","style":"$var[questionStyle]"}]
 $ephemeral
 $addContainer[success;00ff00]
 $addTextDisplay[✅ La pregunta fué añadida correctamente]
 $endif
 
-$elseif[$var[configOption]==configpanelDelete]
-$if[$input[deletePanel]==true]
+$elseif[$var[configOption]==configdeptDelete]
+$if[$input[deleteDept]==true]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$splitText[4]]]
 
-$var[indexPanel;$jsonArrayIndex[panels;$var[idPanelSystem]]]
-$jsonUnset[panels;$var[indexPanel]]
+$var[indexDept;$jsonArrayIndex[depts;$var[idDeptSystem]]]
+$jsonUnset[depts;$var[indexDept]]
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$splitText[4]]
 
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]]
 
 $jsonArrayAppend[freeId;systemBytico.oficial]
-$jsonSetString[freeId;$sub[$jsonArrayCount[freeId];1];$var[idPanelSystem]]
+$jsonSetString[freeId;$sub[$jsonArrayCount[freeId];1];$var[idDeptSystem]]
 
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]
 
-$setUserVar[ticketsManagerBytico.oficial;;$botID;$var[idPanelSystem]]
+$setUserVar[ticketsManagerBytico.oficial;;$botID;$var[idDeptSystem]]
 
 $removeAllComponents[$messageID]
 $endif
 
 $endif $c[FIN IF VAR:configOption]
 
-$if[$var[configOption]!=configpanelDelete]
-$setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idPanelSystem]]
+$if[$var[configOption]!=configdeptDelete]
+$setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idDeptSystem]]
 $endif
 
 tico
@@ -244,17 +278,16 @@ ID VAR DEL SERVIDOR: $getServerVar[ticketsManagerBytico.oficial;$guildID]
 ```$getUserVar[ticketsManagerBytico.oficial;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]
 ```]
 $sendMessage[
-ID DEL SISTEMA: $splitText[4]
-```$getUserVar[ticketsManagerBytico.oficial;$botID;$splitText[4]]
+ID DEL SISTEMA: $var[idSystem]
+```$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]
 ```]
 $sendMessage[
-SISTEMA PADRE: $splitText[4]
-PANEL ID: $splitText[5]
-```$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idPanelSystem]]
+SISTEMA PADRE: $var[idSystem]
+PANEL ID: $var[idDeptSystem]
+```$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idDeptSystem]]
 ```]
-
 $stop
-$endif $c[FIN IF $checkContains[$var[configOption];configpanel]==true]
+$endif $c[FIN IF $checkContains[$var[configOption];configdept]==true]
 
 
 $c[============================]
@@ -263,23 +296,24 @@ $c[============================]
 
 
 $responseMode[reply]
-$if[$var[configOption]==msgActivation]
+$if[$var[configOption]==msgPanel]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idConfigG]]]
 
-$if[$jsonExists[msgActivation]==false]
-$jsonSetJSON[msgActivation;{"title":"","description":"","image":"","color":""}]
+$if[$jsonExists[msgPanel]==false]
+$jsonSetJSON[msgPanel;{"text":"","color":"","textMenu":"✉️ Abrir ticket"}]
 $endif
 
-$jsonSetString[msgActivation;title;$replaceText[$replaceText[$checkCondition[$input[title]!=];true;$input[title];-1];false;$json[msgActivation;title];-1]]
+$jsonSetString[msgPanel;text;$replaceText[$replaceText[$checkCondition[$input[text]!=];true;$input[text];-1];false;$json[msgPanel;text];-1]]
 
-$jsonSetString[msgActivation;description;$replaceText[$replaceText[$checkCondition[$input[description]!=];true;$input[description];-1];false;$json[msgActivation;description];-1]]
+$jsonSetString[msgPanel;color;$replaceText[$replaceText[$checkCondition[$input[color]!=];true;$input[color];-1];false;$json[msgPanel;color];-1]]
+$setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idConfigG]]
 
-$jsonSetString[msgActivation;color;$replaceText[$replaceText[$checkCondition[$input[color]!=];true;$input[color];-1];color;$json[msgActivation;color];-1]]
+$jsonSetString[msgPanel;textMenu;$replaceText[$replaceText[$checkCondition[$input[textMenu]!=];true;$input[textMenu];-1];false;$json[msgPanel;textMenu];-1]]
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idConfigG]]
 
 $ephemeral
 $addContainer[success;00ff00]
-$addTextDisplay[🗒️ Mensaje de activación configurado correctamente]
+$addTextDisplay[🗒️ Mensaje del panel configurado correctamente]
 
 
 $c[============================]
@@ -290,17 +324,10 @@ $c[============================]
 $elseif[$var[configOption]==transcription]
 $var[stateTranscription;$inputValues[tkmConfig-menuTranscription;,]]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idConfigG]]]
-$if[$jsonExists[transcription]==false]
-$jsonArray[transcription]
-$jsonArrayAppend[transcription;state]
-$jsonArrayAppend[transcription;botToken]
-$endif
 $if[$and[$var[stateTranscription]==on;$input[botToken]!=]==true]
-$jsonSetString[transcription;0;on]
-$jsonSetString[transcription;1;$input[botToken]]
+$jsonSetString[transcription;$input[botToken]]
 $else
-$jsonSetString[transcription;0;off]
-
+$jsonSetString[transcription;off]
 $endif
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idConfigG]]
 $ephemeral
@@ -393,8 +420,8 @@ $if[$input[limitUser]!=]
 $jsonSetString[limitUser;$input[limitUser]]
 $endif
 
-$if[$input[limitPanel]!=]
-$jsonSetString[limitPanel;$input[limitPanel]]
+$if[$input[limitDept]!=]
+$jsonSetString[limitDept;$input[limitDept]]
 $endif
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idPreferences]]
 $ephemeral
@@ -432,6 +459,36 @@ $addTextDisplay[📝 Mensajes de reuesta configurado correctamente;success]
 
 
 $c[============================]
+$c[CONFIGURACIÓN MENSAJES DE RESPUESTAS (PARTE 2)]
+$c[============================]
+
+
+$elseif[$var[configOption]==msgG2]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idMsgG]]]
+
+$if[$input[msOpenTicket]!=]
+$jsonSetString[msOpenTicket;$input[msOpenTicket]]
+$endif
+
+$if[$jsonExists[msBTicket]==false]
+$jsonSetJSON[msBTicket;{}]
+$endif
+
+$if[$input[msBTicket]!=]
+$jsonSetString[msBTicket;text;$input[msBTicket]]
+$endif
+
+$if[$input[msBColor]!=]
+$jsonSetString[msBTicket;color;$input[msBColor]]
+$endif
+
+$setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idMsgG]]
+$ephemeral
+$addContainer[success;00ff00]
+$addTextDisplay[📝 Mensajes de reuesta configurado correctamente;success]
+
+
+$c[============================]
 $c[CONFIGURACIÓN SISTEMA DE TICKETS EN COLA]
 $c[============================]
 
@@ -444,11 +501,11 @@ $var[stateStCola;$inputValues[tkmConfig-menuSystemStCola;,]]
 $if[$jsonExists[stCola]==false]
 $jsonArray[stCola]
 $jsonArrayAppend[stCola;state]
-$jsonArrayAppend[stCola;10]
+$jsonArrayAppend[stCola;30]
 $endif
 $if[$var[stateStCola]==on]
 $jsonSetString[stCola;0;on]
-$jsonSetString[stCola;1;$input[maxStCola]]
+$jsonSetString[stCola;1;$replaceText[$replaceText[$checkCondition[$input[maxStCola]<31];true;$input[maxStCola];-1];false;30;-1]]
 $if[$json[stCola;1]==]
 $jsonSetString[stCola;1;10]
 $endif
