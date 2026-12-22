@@ -1,4 +1,3 @@
-```markdown
 # Tickets Manager
 
 Sistema avanzado de tickets para Discord construido sobre **Componentes V2**, con soporte para múltiples paneles/sistemas independientes, departamentos personalizables, formularios, transcripciones y cola automática.
@@ -171,5 +170,3 @@ Permiten inyectar las preguntas y respuestas del formulario dentro del mensaje d
 | `{question4.response}` | Respuesta a la pregunta 4 |
 | `{question5.name}` | Texto de la pregunta 5 |
 | `{question5.response}` | Respuesta a la pregunta 5 |
-
-```
