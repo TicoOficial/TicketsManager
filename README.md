@@ -1,9 +1,10 @@
 # Tickets Manager
 
-Sistema avanzado de tickets para Discord construido sobre **Componentes V2**, con soporte para múltiples paneles/sistemas independientes, departamentos personalizables, formularios, transcripciones y cola automática.
+Sistema avanzado de tickets para Discord construido sobre **Componentes V2**, con soporte para múltiples paneles/sistemas independientes, departamentos personalizables, formularios, transcripciones, bloqueo de usuarios y cola automática.
 
 ## Índice
 
+- [Requisitos / Variable necesaria](#requisitos--variable-necesaria)
 - [1.0 Múltiples sistemas de tickets](#10--múltiples-sistemas-de-tickets)
 - [2.0 Configuración global](#20--configuración-global)
   - [2.0.1 Categoría global](#201--categoría-global)
@@ -20,6 +21,9 @@ Sistema avanzado de tickets para Discord construido sobre **Componentes V2**, co
     - [2.6.3 Límite por departamento](#263--límite-por-departamento)
   - [2.7 Sistema de tickets en cola](#27--sistema-de-tickets-en-cola)
   - [2.8 Formulario global (preguntas al abrir ticket)](#28--formulario-global-preguntas-al-abrir-ticket)
+  - [2.9 Bloqueo de usuarios](#29--bloqueo-de-usuarios)
+    - [2.9.1 Bloquear usuario](#291--bloquear-usuario)
+    - [2.9.2 Desbloquear usuario](#292--desbloquear-usuario)
 - [3.0 Múltiples departamentos](#30--múltiples-departamentos)
   - [3.1 Configuración de departamentos](#31--configuración-de-departamentos)
   - [3.2 Estilo del departamento](#32--estilo-del-departamento)
@@ -33,6 +37,18 @@ Sistema avanzado de tickets para Discord construido sobre **Componentes V2**, co
   - [4.2 Etiquetas en el nombre de los tickets](#42--etiquetas-en-el-nombre-de-los-tickets)
   - [4.3 Etiquetas de formulario](#43--etiquetas-de-formulario)
 - [5.0 Importante](#50--importante)
+
+---
+
+## ⚙️ Requisitos / Variable necesaria
+
+Para poner en marcha todo el sistema únicamente necesitas crear **una variable** en BDFD:
+
+| Nombre | Valor inicial |
+| :--- | :--- |
+| `ticketsManagerBytico.oficial` | *(vacío)* |
+
+El sistema se encarga automáticamente de todo lo demás 😉.
 
 ---
 
@@ -112,6 +128,18 @@ Almacena solicitudes cuando se llena el cupo máximo de tickets abiertos en el s
 
 Configura preguntas previas a la apertura para obtener contexto del problema antes de crear el canal.
 
+### 2.9 🚫 Bloqueo de usuarios
+
+Controla el acceso al sistema de tickets para evitar spam, abusos o mal uso por parte de ciertos usuarios.
+
+#### 2.9.1 ⛔ Bloquear usuario
+
+Permite bloquear a un usuario del sistema durante un tiempo específico (por ejemplo, en `s`, `m`, `h` o `d`) indicando el motivo. Mientras el bloqueo esté activo, el usuario no podrá abrir nuevos tickets. Ideal para moderar a quienes hagan mal uso del sistema.
+
+#### 2.9.2 ✅ Desbloquear usuario
+
+Permite seleccionar a un usuario actualmente bloqueado para levantarle la restricción de inmediato y que pueda volver a abrir tickets con normalidad.
+
 ## 3.0 🏷️ Múltiples departamentos
 
 Cada sistema admite hasta **12 departamentos** (por ejemplo: *Soporte*, *Compras*, *Reportes*), cada uno con opciones propias.
@@ -184,4 +212,4 @@ Permiten inyectar las preguntas y respuestas del formulario dentro del mensaje d
 
 ## 5.0 ⚠️ IMPORTANTE
 
-Cualquier modificación realizada al código, variables, estructura o configuración interna del sistema hará que **pierdas automáticamente el derecho a recibir soporte técnico**. Si necesitas cambios o funciones extra, puedes sugerirlo para una próxima actualización.
+Cualquier modificación realizada al código, variables, estructura o configuración interna del sistema hará que **pierdas automáticamente el derecho a recibir soporte técnico**.
