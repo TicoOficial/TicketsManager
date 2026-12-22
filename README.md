@@ -23,9 +23,11 @@ Sistema avanzado de tickets para Discord construido sobre **Componentes V2**, co
 - [3.0 Múltiples departamentos](#30--múltiples-departamentos)
   - [3.1 Configuración de departamentos](#31--configuración-de-departamentos)
   - [3.2 Estilo del departamento](#32--estilo-del-departamento)
-  - [3.3 Mensaje de bienvenida](#33--mensaje-de-bienvenida)
-  - [3.4 Roles permitidos](#34--roles-permitidos)
-  - [3.5 Formulario por departamento](#35--formulario-por-departamento)
+  - [3.3 Categoría personalizada para este departamento](#33--categoría-personalizada-para-este-departamento)
+  - [3.4 Canal de logs (registros) para este departamento](#34--canal-de-logs-registros-para-este-departamento)
+  - [3.5 Mensaje de bienvenida](#35--mensaje-de-bienvenida)
+  - [3.6 Roles permitidos](#36--roles-permitidos)
+  - [3.7 Formulario por departamento](#37--formulario-por-departamento)
 - [4.0 Etiquetas (placeholders)](#40--etiquetas-placeholders)
   - [4.1 Etiquetas generales](#41--etiquetas-generales)
   - [4.2 Etiquetas en el nombre de los tickets](#42--etiquetas-en-el-nombre-de-los-tickets)
@@ -121,15 +123,23 @@ Cada departamento puede tener ajustes específicos o heredar la configuración g
 
 Personaliza la presentación visual del departamento en el panel: **icono**, **nombre** y **descripción**.
 
-### 3.3 👋 Config Mensaje de bienvenida
+### 3.3 📂 Categoría personalizada para este departamento
+
+Define una categoría específica donde se abrirán exclusivamente los canales de tickets creados en este departamento. Si no se configura, el sistema utilizará la **categoría global**.
+
+### 3.4 ✉️ Canal de logs (registros) para este departamento
+
+Establece un canal independiente para recibir el historial de actividad de este departamento (apertura, reclamación, cierre, eliminación y valoraciones). Si se deja sin configurar, los registros se enviarán al **canal de logs global**.
+
+### 3.5 👋 Config Mensaje de bienvenida
 
 Permite definir un mensaje inicial propio al abrir un ticket en ese departamento. Si no se configura, se utiliza el mensaje de bienvenida global del sistema.
 
-### 3.4 🔧 Config Roles permitidos
+### 3.6 🔧 Config Roles permitidos
 
 Restringe la apertura del departamento únicamente a usuarios que posean al menos uno de los roles indicados (hasta **5 roles**). Ideal para soporte VIP, alianzas o áreas internas.
 
-### 3.5 📚 Config Formulario (preguntas al abrir ticket)
+### 3.7 📚 Config Formulario (preguntas al abrir ticket)
 
 Define preguntas específicas para el departamento. Si no se configuran, se toma el formulario global del sistema.
 
