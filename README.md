@@ -32,6 +32,7 @@ Sistema avanzado de tickets para Discord construido sobre **Componentes V2**, co
   - [4.1 Etiquetas generales](#41--etiquetas-generales)
   - [4.2 Etiquetas en el nombre de los tickets](#42--etiquetas-en-el-nombre-de-los-tickets)
   - [4.3 Etiquetas de formulario](#43--etiquetas-de-formulario)
+- [5.0 Importante](#50--importante)
 
 ---
 
@@ -180,3 +181,7 @@ Permiten inyectar las preguntas y respuestas del formulario dentro del mensaje d
 | `{question4.response}` | Respuesta a la pregunta 4 |
 | `{question5.name}` | Texto de la pregunta 5 |
 | `{question5.response}` | Respuesta a la pregunta 5 |
+
+## 5.0 ⚠️ IMPORTANTE
+
+Cualquier modificación realizada al código, variables, estructura o configuración interna del sistema hará que **pierdas automáticamente el derecho a recibir soporte técnico**. Si necesitas cambios o funciones extra, puedes sugerirlo para una próxima actualización.
