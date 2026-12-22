@@ -1,6 +1,6 @@
 # Tickets Manager
 
-Sistema avanzado de tickets para Discord construido sobre **Componentes V2**, con soporte para múltiples paneles/sistemas independientes, departamentos personalizables, formularios, transcripciones, bloqueo de usuarios y cola automática.
+Sistema avanzado de tickets para BDFD construido sobre **Componentes V2**, con soporte para múltiples paneles/sistemas independientes, departamentos personalizables, formularios, transcripciones, bloqueo de usuarios y cola automática.
 
 ## Índice
 
