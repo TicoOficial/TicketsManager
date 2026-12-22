@@ -1,2 +1,175 @@
-# TicketsManager
-Sistema de tickets avanzado multi-servidor para BDFD. No encontrarás ningún otro sistema de tickets a este nivel en BDFD 😉
+```markdown
+# Tickets Manager
+
+Sistema avanzado de tickets para Discord construido sobre **Componentes V2**, con soporte para múltiples paneles/sistemas independientes, departamentos personalizables, formularios, transcripciones y cola automática.
+
+## Índice
+
+- [1.0 Múltiples sistemas de tickets](#10--múltiples-sistemas-de-tickets)
+- [2.0 Configuración global](#20--configuración-global)
+  - [2.0.1 Categoría global](#201--categoría-global)
+  - [2.0.2 Canal de logs (registros)](#202--canal-de-logs-registros)
+  - [2.0.3 Nombre de los tickets](#203--nombre-de-los-tickets)
+  - [2.1 Mensaje del panel](#21--mensaje-del-panel)
+  - [2.2 Mensajes de respuestas](#22--mensajes-de-respuestas)
+  - [2.3 Transcripciones](#23--transcripciones)
+  - [2.4 Roles de staff](#24--roles-de-staff)
+  - [2.5 Preferencias](#25--preferencias)
+  - [2.6 Límites de tickets](#26--límites-de-tickets)
+    - [2.6.1 Límite por servidor](#261--límite-por-servidor)
+    - [2.6.2 Límite por usuario](#262--límite-por-usuario)
+    - [2.6.3 Límite por departamento](#263--límite-por-departamento)
+  - [2.7 Sistema de tickets en cola](#27--sistema-de-tickets-en-cola)
+  - [2.8 Formulario global (preguntas al abrir ticket)](#28--formulario-global-preguntas-al-abrir-ticket)
+- [3.0 Múltiples departamentos](#30--múltiples-departamentos)
+  - [3.1 Configuración de departamentos](#31--configuración-de-departamentos)
+  - [3.2 Estilo del departamento](#32--estilo-del-departamento)
+  - [3.3 Mensaje de bienvenida](#33--mensaje-de-bienvenida)
+  - [3.4 Roles permitidos](#34--roles-permitidos)
+  - [3.5 Formulario por departamento](#35--formulario-por-departamento)
+- [4.0 Etiquetas (placeholders)](#40--etiquetas-placeholders)
+  - [4.1 Etiquetas generales](#41--etiquetas-generales)
+  - [4.2 Etiquetas en el nombre de los tickets](#42--etiquetas-en-el-nombre-de-los-tickets)
+  - [4.3 Etiquetas de formulario](#43--etiquetas-de-formulario)
+
+---
+
+## 1.0 📍 Múltiples sistemas de tickets
+
+Permite crear hasta **5 sistemas (paneles) de tickets** completamente independientes dentro de un mismo servidor, cada uno con su propia configuración, staff, límites y departamentos.
+
+## 2.0 🗃️ Configuración global
+
+Cada sistema de tickets cuenta con ajustes generales propios que definen el comportamiento base de sus canales y flujos.
+
+### 2.0.1 📂 Categoría global
+
+Define la categoría donde se crearán por defecto los canales de tickets de ese sistema.
+
+### 2.0.2 ✉️ Canal de logs (registros)
+
+Establece el canal donde se enviará el historial de acciones del sistema: apertura, reclamación, liberación de reclamo, cierre, eliminación y valoraciones.
+
+### 2.0.3 🪪 Nombre de los tickets
+
+Configura la plantilla con la que se nombrarán los canales o hilos al abrir un ticket.
+
+### 2.1 📃 Config Mensaje del panel
+
+Define el texto o cabecera que acompaña al mensaje publicado con los departamentos al activar el panel de tickets.
+
+### 2.2 📝 Config Mensajes de respuestas
+
+Permite personalizar los mensajes automáticos para cada evento del ciclo de vida:
+
+- Reclamar un ticket
+- Retirar la reclamación
+- Abrir un ticket
+- Cerrar un ticket
+- Eliminar un ticket
+- Valorar la atención
+- Mensaje global de bienvenida al ticket
+
+### 2.3 📖 Config Transcripción
+
+Activa o configura la exportación de transcripciones al cerrar/archivar un ticket. Se envían tanto al **canal de logs** configurado como por **MD (DM)** al usuario que abrió el ticket.
+
+### 2.4 👔 Config Roles de staff
+
+Define los roles con acceso operativo a los tickets del sistema (hasta **5 roles**).
+
+### 2.5 🔩 Config Preferencias
+
+Ajusta las reglas generales de atención:
+
+- Obligatoriedad de indicar un motivo al abrir un ticket
+- Activación del sistema de reclamo
+- Permisos sobre quiénes pueden cerrar tickets
+
+### 2.6 📁 Config Límites de tickets
+
+Controla la concurrencia de tickets abiertos para evitar saturación en el servidor o abusos por usuario.
+
+#### 2.6.1 📁 Límite por servidor
+
+Establece el máximo de tickets abiertos simultáneamente en el sistema. Al alcanzarse, no se podrán abrir nuevos canales hasta que se cierre y elimine uno —a menos que esté activo el sistema de cola, en cuyo caso el ticket queda en espera.
+
+#### 2.6.2 📁 Límite por usuario
+
+Limita cuántos tickets abiertos puede mantener un mismo usuario sumando todos los departamentos del sistema.
+
+#### 2.6.3 📁 Límite por departamento
+
+Limita cuántos tickets abiertos puede tener un usuario dentro de un mismo departamento.
+
+### 2.7 📬 Config Sistema de tickets en cola
+
+Almacena solicitudes cuando se llena el cupo máximo de tickets abiertos en el servidor y las abre automáticamente conforme se liberan espacios. Permite definir un máximo de hasta **30 tickets en cola**.
+
+### 2.8 📚 Config Formulario (preguntas al abrir ticket)
+
+Configura preguntas previas a la apertura para obtener contexto del problema antes de crear el canal.
+
+## 3.0 🏷️ Múltiples departamentos
+
+Cada sistema admite hasta **12 departamentos** (por ejemplo: *Soporte*, *Compras*, *Reportes*), cada uno con opciones propias.
+
+### 3.1 🏷️ Configuración de departamentos
+
+Cada departamento puede tener ajustes específicos o heredar la configuración global del sistema cuando no requiera un comportamiento distinto.
+
+### 3.2 🔖 Config estilo del departamento
+
+Personaliza la presentación visual del departamento en el panel: **icono**, **nombre** y **descripción**.
+
+### 3.3 👋 Config Mensaje de bienvenida
+
+Permite definir un mensaje inicial propio al abrir un ticket en ese departamento. Si no se configura, se utiliza el mensaje de bienvenida global del sistema.
+
+### 3.4 🔧 Config Roles permitidos
+
+Restringe la apertura del departamento únicamente a usuarios que posean al menos uno de los roles indicados (hasta **5 roles**). Ideal para soporte VIP, alianzas o áreas internas.
+
+### 3.5 📚 Config Formulario (preguntas al abrir ticket)
+
+Define preguntas específicas para el departamento. Si no se configuran, se toma el formulario global del sistema.
+
+## 4.0 📌 Etiquetas (placeholders)
+
+Etiquetas dinámicas disponibles para personalizar embeds, nombres de canales y respuestas del sistema.
+
+### 4.1 📌 Etiquetas Generales
+
+| Etiqueta | Descripción |
+| :--- | :--- |
+| `{owner_ticket.mention}` | Mención al usuario que abrió el ticket |
+| `{staffRole.mention}` | Mención a los roles de staff configurados |
+| `{staff.mention}` | Mención al miembro del staff que interactúa con los controles |
+
+### 4.2 📌 Etiquetas en nombre de los tickets
+
+| Etiqueta | Descripción |
+| :--- | :--- |
+| `{ticket.number}` | Número correlativo del ticket |
+| `{dept.icon}` | Icono del departamento |
+| `{dept.name}` | Nombre del departamento |
+| `{owner_ticket.name}` | Nombre del usuario que abrió el ticket |
+
+### 4.3 📌 Etiquetas de formulario
+
+Permiten inyectar las preguntas y respuestas del formulario dentro del mensaje de bienvenida del ticket:
+
+| Etiqueta | Descripción |
+| :--- | :--- |
+| `{question1.name}` | Texto de la pregunta 1 |
+| `{question1.response}` | Respuesta a la pregunta 1 |
+| `{question2.name}` | Texto de la pregunta 2 |
+| `{question2.response}` | Respuesta a la pregunta 2 |
+| `{question3.name}` | Texto de la pregunta 3 |
+| `{question3.response}` | Respuesta a la pregunta 3 |
+| `{question4.name}` | Texto de la pregunta 4 |
+| `{question4.response}` | Respuesta a la pregunta 4 |
+| `{question5.name}` | Texto de la pregunta 5 |
+| `{question5.response}` | Respuesta a la pregunta 5 |
+
+```
