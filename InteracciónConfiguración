@@ -412,7 +412,13 @@ $if[$inputValues[tkmConfig-roleStaff;,]!=]
 $jsonArrayAppend[roleStaff;systemBytico.oficial]
 $jsonSetString[roleStaff;$sub[$jsonArrayCount[roleStaff];1];$var[roleStaff]]
 
+$try
 $editChannelPerms[$json[categoryG];$var[roleStaff];+readmessages]
+$catch
+$addContainer[error;ff0000]
+$addTextDisplay[❌ Categoría no configurada;error]
+$stop
+$endtry
 $endif
 
 $c[REMOVER ROL STAFF]
@@ -525,8 +531,9 @@ $jsonArrayAppend[stCola;state]
 $jsonArrayAppend[stCola;30]
 $endif
 $if[$var[stateStCola]==on]
+$var[maxStCola;$replaceText[$replaceText[$checkCondition[$input[maxStCola]!=];true;$input[maxStCola];-1];false;30;-1]]
 $jsonSetString[stCola;0;on]
-$jsonSetString[stCola;1;$replaceText[$replaceText[$checkCondition[$input[maxStCola]<31];true;$input[maxStCola];-1];false;30;-1]]
+$jsonSetString[stCola;1;$replaceText[$replaceText[$checkCondition[$var[maxStCola]<31];true;$var[maxStCola];-1];false;30;-1]]
 $if[$json[stCola;1]==]
 $jsonSetString[stCola;1;10]
 $endif
