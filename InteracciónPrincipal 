@@ -7,6 +7,10 @@ $addTextInput[systemName;short;✏️ Nombre del nuevo sistema;1;50;yes;;Ejemplo
 $stop
 $elseif[$splitText[2]==createSystemTicket]
 $var[systemName;$input[systemName]]
+$elseif[$splitText[2]==tkmConfigMenuOptions]
+$if[$checkContains[$message;dataUpdate]==true]
+$var[dataUpdate;true]
+$endif
 $endif
 
 $c[============================]
@@ -173,7 +177,8 @@ $c[============================]
 
 $else
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$splitText[4]]]
-$if[$jsonArrayCount[depts]>9]
+$if[$jsonArrayCount[depts]>11]
+$ephemeral
 $addContainer[error;ff0000]
 $addTextDisplay[❌ Máximo de departamentos alcanzado **10/10**;error]
 $stop
@@ -205,63 +210,6 @@ $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;1000000000000000000]]
 $jsonSetString[st;$sum[$json[st];$var[sumEnd]]]
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;1000000000000000000]
 
-$sendMessage[
-
-
-
-===================
-
-===================
-
-
-
-VARIABLE GLOBAL DEL BOT
-ID: 1000000000000000000
-
-CONTENIDO:
-`$getUserVar[ticketsManagerBytico.oficial;$botID;1000000000000000000]`
-===================
-
-===================
-VARIABLE PRINCIPAL DEL SERVIDOR
-ID: $getServerVar[ticketsManagerBytico.oficial;$guildID]
-
-CONTENIDO:
-`$getUserVar[ticketsManagerBytico.oficial;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]`
-]
-
-$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]]
-
-$var[tico;0]
-$eval[$repeatMessage[$jsonArrayCount[stId];
-$$c[]sendMessage[
-===================
-
-`ID: $$c[]sum[$$c[]var[tico\]\;1\]`
-Sistema: $$c[]json[stId\;$$c[]var[tico\]\;systemName\]
-
-===================
-ID: $$c[]json[stId\;$$c[]var[tico\]\]
-
-CONTENIDO:
-`
-$$c[]getUserVar[ticketsManagerBytico.oficial\;$$c[]botID\;$$c[]json[stId\;$$c[]var[tico\]\]\]
-`
-\]
-
-$$c[]var[tico\;$$c[]sum[$$c[]var[tico\]\;1\]\]
-]]
-
-$sendMessage[
-========================
-PANEL CREADO
-========================
-ID: $var[idDept]
-CONTENIDO:
-```
-$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idDept]]
-```
-]
 $responseMode[reply]
 $ephemeral
 $addContainer[success;00ff00]
@@ -426,39 +374,82 @@ $c[PANTALLA DE CONFIGURACION DEL SISTEMA]
 $c[============================]
 
 
-$if[$splitText[2]==menuConfigSystemTicket]
+$if[$or[$splitText[2]==menuConfigSystemTicket;$var[dataUpdate]==true]==true]
 
 $textSplit[$message;-]
 $var[idVisual;$splitText[1]]
 $var[idSystem;$splitText[2]]
-$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
+$var[dataSystem;$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
+$jsonParse[$var[dataSystem]]
+$var[systemName;$json[systemName]]
+$var[deptCount;$jsonArrayCount[depts]]
+$var[idPreferences;$json[preferences]]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
+$var[category;$replaceText[$replaceText[$checkCondition[$json[categoryG]!=];true;<#$json[categoryG]>;-1];false;❌;-1]]
+$var[channelLog;$replaceText[$replaceText[$checkCondition[$json[channelLogsG]!=];true;<#$json[channelLogsG]>;-1];false;❌;-1]]
+$var[nameTicket;$replaceText[$replaceText[$checkCondition[$json[nameTicket]!=];true;$json[nameTicket];-1];false;❌;-1]]
+$var[roleStaff;$replaceText[<@&$replaceText[$replaceText[$replaceText[$json[roleStaff];, ;><@&;-1];[;;-1];\];;-1]>;<@&>;❌;-1]]
+$var[roleAdmin;$replaceText[<@&$replaceText[$replaceText[$replaceText[$json[roleAdmin];, ;><@&;-1];[;;-1];\];;-1]>;<@&>;❌;-1]]
+$var[transcription;$replaceText[$replaceText[$checkCondition[$and[$json[transcription]!=off;$json[transcription]!=]==true];true;✅;-1];false;❌;-1]]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idPreferences]]]
+$var[stCola;$replaceText[$replaceText[$checkCondition[$json[stCola;0]!=];true;✅;-1];false;❌;-1]]
+$var[stColaLimit;$replaceText[$replaceText[$checkCondition[$json[stCola;1]!=];true;`$json[stCola;1]`;-1];false;`30`;-1]]
+$var[limitServer;$replaceText[$replaceText[$checkCondition[$json[limitServer]!=];true;`$json[limitServer]`;-1];false;`99`;-1]]
+$var[limitDept;$replaceText[$replaceText[$checkCondition[$json[limitDept]!=];true;`$json[limitDept]`;-1];false;`99`;-1]]
+$var[limitUser;$replaceText[$replaceText[$checkCondition[$json[limitUser]!=];true;`$json[limitUser]`;-1];false;`99`;-1]]
+$var[formQuestionG;$replaceText[$replaceText[$checkCondition[$jsonArrayCount[formQuestionG]>0];true;✅ ($jsonArrayCount[formQuestionG]);-1];false;❌;-1]]
+$var[reclaimTicket;$replaceText[$replaceText[$checkCondition[$json[reclaimTicket]==on];true;✅;-1];false;❌;-1]]
+$var[canClosedTicket;$replaceText[$replaceText[$checkCondition[$json[canClosedTicket]==all];true;👥 (Todos);-1];false;👔 (Staff);-1]]
+$var[reasonClosedTicket;$replaceText[$replaceText[$checkCondition[$json[reasonClosedTicket]==on];true;✅;-1];false;❌;-1]]
 
 $addContainer[tkmConfig-display;6e00ff]
-$addTextDisplay[## ⚙️ Configuración;tkmConfig-display]
-$addTextDisplay[¡Bienvenido al panel de configuración del sistema de ticket!
+$addTextDisplay[## ⚙️ Configurando Sistema de tickets;tkmConfig-display]
+$addTextDisplay[
+**🆔 ID:** `$var[idVisual]`
+**✏️ Nombre:** $var[systemName]
 
-Acá podrás personalizar el sistema totalmente a tu gusto
+**📂 Categoria global:** $var[category]
+**✉️ Canal de logs global:** $var[channelLog]
+**🪪 Nombre de los tickets:** $var[nameTicket]
+**👑 Roles de admin:** $var[roleAdmin]
+**👔 Roles de staff:** $var[roleStaff]
 
-**Configurando el sistema:**
-`ID: $var[idVisual]`
-**Nombre:** $json[systemName];tkmConfig-display]
+**📖 Transcripción:** $var[transcription]
+**📬 Tickets en cola:** $var[stCola]
+- **Límite de tickets en cola:** $var[stColaLimit]
+
+**🙋 ¿Reclamar tickets?:** $var[reclaimTicket]
+**❓ ¿Razón al cerrar ticket?:** $var[reasonClosedTicket]
+**🔒 ¿Quién puede cerrar tickets?:** $var[canClosedTicket]
+
+**🎫 Límite de tickets en el servidor:** $var[limitServer]
+**🎫 Límite de tickets por usuario:** $var[limitUser]
+**🎫 Límite de tickets por departamento:** $var[limitDept]
+
+**📚 ¿Preguntas al abrir ticket?:** $var[formQuestionG]
+
+**🏷️ Departamentos (opciones de tickets):** `$var[deptCount]/12`;tkmConfig-display]
+$jsonParse[$var[dataSystem]]
 $addSeparator[true;small;tkmConfig-display]
 $addActionRow[tmV1AdmSystems-tkmConfigMenu;tkmConfig-display]
 $addStringSelect[tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]-$authorID;⚙️ Configurar;1;1;;tmV1AdmSystems-tkmConfigMenu]
+$addStringSelectOption[Actualizar datos;$var[idVisual]-$var[idSystem]-dataUpdate;Actualiza este mensaje con la nueva configuración del sistema;🔄;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]-$authorID]
 $addStringSelectOption[Mensaje del panel;msgPanel;Mensaje a mostrar junto a los departamentos;🗒️;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]-$authorID]
 $addStringSelectOption[Configurar transcripciones;transcription;Activa o Desactiva las transcripciones;📖;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]-$authorID]
 $addStringSelectOption[Configuración general;configG;Categoría de los tickets, canal de logs y nombre de los tickets;🗃️;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]-$authorID]
+$addStringSelectOption[Rol/es de admin;roleAdmin;Añade o quita roles que podrán configurar el sistema de tickets;👑;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]-$authorID]
 $addStringSelectOption[Rol/es de staff;roleStaff;Añade o quita roles de staff;👔;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]-$authorID]
-$addStringSelectOption[Límites de tickets;limitTickets;Limita la creación de tickets;🔒;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]-$authorID]
+$addStringSelectOption[Límites de tickets;limitTickets;Limita la creación de tickets;🎫;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]-$authorID]
 $addStringSelectOption[Mensajes de respuestas;msgG;Mensaje al reclamar ticket, retirar reclamación, ticket cerrado, valorar atención;📝;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]-$authorID]
 $addStringSelectOption[Mensajes de respuestas (Parte 2);msgG2;Mensaje de ticket abierto, mensaje general de bienvenida en el ticket;📝;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]-$authorID]
 $addStringSelectOption[Sistema de tickets en cola;stCola;Activa o Desactiva el sistema y configura el máximo de tickets en cola;📬;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]-$authorID]
 $addStringSelectOption[Preferencias;preferences;Activa o Desactiva razón cerrar ticket, reclamar tickets y, ¿quién puede cerrar tickets?;🔩;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]-$authorID]
 $addStringSelectOption[Preguntas globales al abrir ticket;form;Añade, edita, borra preguntas al abrir un ticket globalmente;📚;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]-$authorID]
-$addStringSelectOption[Crear nuevo dept;newDept;Crea un departamento de ticket;🏷️;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]-$authorID]
+$addStringSelectOption[Crear nuevo departamento;newDept;Crea un nuevo departamento de ticket en este sistema;🏷️;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]-$authorID]
 
+$var[loop;$cropText[$repeatMessage[4;$repeatMessage[3;t]];$jsonArrayCount[depts];]]
 $var[tico;0]
-$eval[$repeatMessage[$jsonArrayCount[depts];
+$eval[$replaceText[$var[loop];t;
 $$c[]jsonParse[$$c[]getUserVar[ticketsManagerBytico.oficial\;$$c[]botID\;$$c[]var[idSystem\]\]\]
 $$c[]var[idDept\;$$c[]json[depts\;$$c[]var[tico\]\]\]
 
@@ -466,7 +457,7 @@ $$c[]jsonParse[$$c[]getUserVar[ticketsManagerBytico.oficial\;$$c[]botID\;$$c[]va
 $$c[]addStringSelectOption[$$c[]json[deptName\]\;configDept-$$c[]var[tico\]-$$c[]var[idDept\]\;Toca para configurar este departamento de ticket\;$$c[]json[deptIcon\]\;\;tmV1AdmSystems-tkmConfigMenuOptions-$$c[]var[idSystem\]-$$c[]authorID\]
 
 $$c[]var[tico\;$$c[]sum[$$c[]var[tico\]\;1\]\]
-]]
+;-1]]
 
 $c[============================]
 $c[CREA MODAL PARA CONFIGURACIÓN DEL SISTEMA]
@@ -474,7 +465,7 @@ $c[============================]
 
 
 $elseif[$splitText[2]==tkmConfigMenuOptions]
-$sendMessage[$customID]
+$var[idSystem;$splitText[3]]
 $if[$checkContains[$message;configDept]==false]
 $if[$message!=newDept]
 $newModal[tkmConfig-modal-$message-$splitText[3]-$authorID;Configuración]
@@ -482,11 +473,13 @@ $else
 $newModal[tmV1AdmSystems-modal-$message-$splitText[3]-$authorID;Configuración]
 $endif
 $endif
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
 $if[$message==msgPanel]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
 $addTextDisplay[**🗒️ Mensaje a mostrar cuando se active el sistema**]
-$addTextInput[text;paragraph;Texto del panel;4;500;no;;Ejm: Secciona que ticket deseas abrir;]
-$addTextInput[color;short;Color;6;6;no;;6e00ff;]
-$addTextInput[textMenu;short;Texto en el menú de depts;1;50;no;;Ejm: ✉️ Abrir ticket;]
+$addTextInput[text;paragraph;Texto del panel;4;500;no;$json[msgPanel;text];Ejm: Selecciona que ticket deseas abrir;]
+$addTextInput[color;short;Color;6;6;no;$json[msgPanel;color];6e00ff;]
+$addTextInput[textMenu;short;Texto en el menú;1;50;no;$json[msgPanel;textMenu];Ejm: ✉️ Abrir ticket;💡: Es el texto que aparece para abrir el menú de opciones de tickets]
 $elseif[$message==transcription]
 $addTextDisplay[**📖 Configurando las transcripciones**]
 $addLabel[tkmConfig-labelTranscription;📚 Activa o Desactiva transcripciones;💡: Al activar las transcripciones recuerda colocar el token del bot]
@@ -496,6 +489,7 @@ $addStringSelectOption[Desactivar transcripciones;off;;❌;;tkmConfig-menuTransc
 $addTextInput[botToken;short;🔑 Token del bot;;;no;;Kwkwksngfpqtc-gauoooVbqVBALh.MLKHhaowieh;💡: Coloca el token solo si activas las transcripciones]
 
 $elseif[$message==configG]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
 $addTextDisplay[**🗃️ Configurando la categoría de tickets, canal de logs y nombre de los tickets**]
 $addLabel[tkmConfig-labelCategoryG;📂 Selecciona la categoría de los tickets;💡: Si no encuentras la que deseas, puedes buscarla copiando su nombre]
 $addChannelSelect[tkmConfig-menuConfigG-categoryG;Categorías del servidor;;;;tkmConfig-labelCategoryG;category]
@@ -503,8 +497,31 @@ $addChannelSelect[tkmConfig-menuConfigG-categoryG;Categorías del servidor;;;;tk
 $addLabel[tkmConfig-labelChannelLogsG;✉️ Selecciona el canal de logs;💡: Si no encuentras el que deseas, puedes buscarlo copiando su nombre]
 $addChannelSelect[tkmConfig-menuConfigG-channelLogsG;Canales del servidor;;;;tkmConfig-labelChannelLogsG;text]
 
-$addTextInput[nameTicket;paragraph;🪪 Nombre que tendrán los tickets;1;99;no;;{dept.icon} {owner_ticket.nickname}
+$addTextInput[nameTicket;paragraph;🪪 Nombre que tendrán los tickets;1;99;no;$json[nameTicket];{dept.icon} {owner_ticket.nickname}
 Resultado: 🆘 Tico#;💡: Puedes consultar la wiki en GitHub para las etiquetas]
+
+$elseif[$message==roleAdmin]
+$addTextDisplay[**👑 Configurando roles de admin**]
+$addLabel[tkmConfig-labelRoleAdmin;✅ Selecciona un rol a agregar;💡: Si no encuentras el que deseas, puedes buscarlo copiando su nombre]
+$addRoleSelect[tkmConfig-roleAdmin;Roles del servidor;;;;tkmConfig-labelRoleAdmin]
+
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$splitText[3]]]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
+
+$if[$jsonArrayCount[roleStaff]>0]
+$addLabel[tkmConfig-labelRoleAdminRemove;⛔ Selecciona un rol a remover;💡: Solo salen los roles ya configurados]
+$addStringSelect[tkmConfig-menuRoleAdminRemove;Remover un rol de admin;;;
+;tkmConfig-labelRoleAdminRemove]
+
+$var[tico;0]
+$eval[$repeatMessage[$jsonArrayCount[roleStaff];
+$$c[]addStringSelectOption[$$c[]roleName[$$c[]json[roleAdmin\;$$c[]var[tico\]\]\]\;$$c[]json[roleAdmin\;$$c[]var[tico\]\]\;\;\;\;tkmConfig-menuRoleAdminRemove\]
+
+$$c[]var[tico\;$$c[]sum[$$c[]var[tico\]\;1\]\]
+]]
+$else
+$addTextDisplay[-# ⛔ No hay roles agregados]
+$endif
 
 $elseif[$message==roleStaff]
 $addTextDisplay[**👔 Configurando roles de staff**]
@@ -530,22 +547,25 @@ $addTextDisplay[-# ⛔ No hay roles agregados]
 $endif
 
 $elseif[$message==limitTickets]
-$addTextDisplay[**🔒 Configurando límites de tickets**]
-$addTextInput[limitServer;short;💾 Límite de tickets en el servidor;0;2;no;;10;💡: Valor recomendado "10". Cantidad máxima de tickets en el servidor]
-$addTextInput[limitUser;short;👤 Límite de tickets del usuario;0;2;no;;2;💡: Valor recomendado "2". Límite de tickets global del usuario]
-$addTextInput[limitDept;short;🆘 Límite por dept;0;2;no;;1;💡: Valor recomendado "1". Este límite se refiere a tickets creados en una misma categoría]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[preferences]]]
+$addTextDisplay[**🎫 Configurando límites de tickets**]
+$addTextInput[limitServer;short;💾 Límite de tickets en el servidor;0;2;no;$json[limitServer];10;💡: Valor recomendado "10". Cantidad máxima de tickets en el servidor]
+$addTextInput[limitUser;short;👤 Límite de tickets del usuario;0;2;no;$json[limitUser];2;💡: Valor recomendado "2". Límite de tickets global del usuario]
+$addTextInput[limitDept;short;🏷️ Límite de tickets por departamento;0;2;no;$json[limitDept];1;💡: Valor recomendado "1". Este límite se refiere a tickets creados en una misma opción de ticket]
 $elseif[$message==msgG]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[msgG]]]
 $addTextDisplay[**📝 Configurando mensajes de respuestas**]
-$addTextInput[msReclaimTicket;paragraph;🙋 Mensaje al reclamar ticket;30;500;no;;Ticket reclamado por {staff.mention};💡: Puedes consultar la wiki en GitHub para las etiquetas]
-$addTextInput[msUnclaimTicket;paragraph;🙅 Mensaje al retirar reclamación;30;500;no;;El staff {staff.mention} retiró la reclamación del ticket;💡: Puedes consultar la wiki en GitHub para las etiquetas]
-$addTextInput[msClosedTicket;paragraph;🔐 Mensaje al cerrar el ticket;30;500;no;;El ticket fué cerrado por {author.mention};💡: Puedes consultar la wiki en GitHub para las etiquetas]
-$addTextInput[msReviewAttention;paragraph;🌟 Mensaje valorar atención recibida;30;500;no;;{owner_ticket.mention} Por favor valora la atención recibida por parte del staff;💡: Puedes consultar la wiki en GitHub para las etiquetas]
+$addTextInput[msReclaimTicket;paragraph;🙋 Mensaje al reclamar ticket;30;500;no;$json[msReclaimTicket];Ticket reclamado por {staff.mention};💡: Puedes consultar la wiki en GitHub para las etiquetas]
+$addTextInput[msUnclaimTicket;paragraph;🙅 Mensaje al retirar reclamación;30;500;no;$json[msUnclaimTicket];El staff {staff.mention} retiró la reclamación del ticket;💡: Puedes consultar la wiki en GitHub para las etiquetas]
+$addTextInput[msClosedTicket;paragraph;🔐 Mensaje al cerrar el ticket;30;500;no;$json[msClosedTicket];El ticket fué cerrado por {author.mention};💡: Puedes consultar la wiki en GitHub para las etiquetas]
+$addTextInput[msReviewAttention;paragraph;🌟 Mensaje valorar atención recibida;30;500;no;$json[msReviewAttention];{owner_ticket.mention} Por favor valora la atención recibida por parte del staff;💡: Puedes consultar la wiki en GitHub para las etiquetas]
 
 $elseif[$message==msgG2]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[msgG]]]
 $addTextDisplay[**📝 Configurando mensajes de respuestas**]
-$addTextInput[msOpenTicket;paragraph;📃 Mensaje de ticket abierto;30;500;no;;Tu ticket se ha creado correctamente {btnOpen};💡: Puedes consultar la wiki en GitHub para las etiquetas]
-$addTextInput[msBTicket;paragraph;👋 Mensaje en el ticket;30;500;no;;Bienvenido a tu ticket, espera al staff;💡: Puedes consultar la wiki en GitHub para las etiquetas]
-$addTextInput[msBColor;short;👋 Color al mensaje en el ticket;6;6;no;;6e00ff;]
+$addTextInput[msOpenTicket;paragraph;📃 Mensaje de ticket abierto;30;500;no;$json[msOpenTicket];Tu ticket se ha creado correctamente {btnOpen};💡: Puedes consultar la wiki en GitHub para las etiquetas]
+$addTextInput[msBTicket;paragraph;👋 Mensaje en el ticket;30;500;no;$json[msBTicket;text];Bienvenido a tu ticket, espera al staff;💡: Puedes consultar la wiki en GitHub para las etiquetas]
+$addTextInput[msBColor;short;👋 Color al mensaje en el ticket;6;6;no;$json[msBTicket;color];6e00ff;]
 
 $elseif[$message==stCola]
 $addTextDisplay[**📬 Configurando el sistema de tickets en cola**]
@@ -628,83 +648,26 @@ $addContainer[configDept;6e00ff]
 $addTextDisplay[## 🏷️ Configurar departamento de ticket;configDept]
 $addTextDisplay[Configura a tu gusto este departamento
 
-**🏷️ Dept Icono:** $json[deptIcon]
-**✏️ Dept Nombre:** $json[deptName]
-**📝 Dept Descripción:** $json[deptDescription]
+**🏷️ Icono del departamento:** $json[deptIcon]
+**✏️ Nombre del departamento:** $json[deptName]
+**📝 Descripción del departamento:** $json[deptDescription]
 
-**📂 Categoria:** $replaceText[$replaceText[$checkCondition[$json[categoryDept]!=];true;<#$json[categoryDept]>;-1];false;No configurado;-1]
-**✉️ Canal de logs:** $replaceText[$replaceText[$checkCondition[$json[channelLogsDept]!=];true;<#$json[channelLogsDept]>;-1];false;No configurado;-1]
+**📂 Categoria de este departamento:** $replaceText[$replaceText[$checkCondition[$json[categoryDept]!=];true;<#$json[categoryDept]>;-1];false;❌;-1]
+**✉️ Canal de logs de este departamento:** $replaceText[$replaceText[$checkCondition[$json[channelLogsDept]!=];true;<#$json[channelLogsDept]>;-1];false;❌;-1]
 
-**🔧 ¿Roles permitidos?:** $replaceText[$replaceText[$checkCondition[$jsonArrayCount[allowedRole]>0];true;Sí, `$jsonArrayCount[allowedRole]` configurados;-1];false;No configurado;-1]
-**📚 ¿Preguntas al abrir ticket?:** $replaceText[$replaceText[$checkCondition[$jsonArrayCount[formQuestionD]>0];true;Sí, `$jsonArrayCount[formQuestionD]` configuradas;-1];false;No configurado;-1]
- 
-<@&1362191568727052288>
-
-ID MENU: $message
-ID SYSTMA PADRE: $var[idSystemOwner]
-ID PANEL: $var[idDept]
-ID EN ARRAY: $splitText[2]
-;configDept]
+**🔧 ¿Roles permitidos?:** $replaceText[$replaceText[$checkCondition[$jsonArrayCount[allowedRole]>0];true;✅ ($jsonArrayCount[allowedRole]);-1];false;❌;-1]
+**📚 ¿Preguntas al abrir ticket?:** $replaceText[$replaceText[$checkCondition[$jsonArrayCount[formQuestionD]>0];true;✅ ($jsonArrayCount[formQuestionD]);-1];false;❌;-1];configDept]
 $addSeparator[true;small;configDept]
 $addActionRow[actionMenu;configDept]
-$addStringSelect[tkmConfig-bytico.oficial-menuConfigDept-$var[idSystemOwner]-$var[idDept]-$authorID;⚙️ Configura este dept de ticket;1;1;;actionMenu]
+$addStringSelect[tkmConfig-bytico.oficial-menuConfigDept-$var[idSystemOwner]-$var[idDept]-$authorID;⚙️ Configura este departamento;1;1;;actionMenu]
+$addStringSelectOption[Actualizar datos;configdeptActu;Actualiza el mensaje con los nuevos datos;🔄;no;tkmConfig-bytico.oficial-menuConfigDept-$var[idSystemOwner]-$var[idDept]-$authorID]
 $addStringSelectOption[Estilo visual;deptStyle;Edita el icono, nombre y descripción de este dept de ticket;🔖;no;tkmConfig-bytico.oficial-menuConfigDept-$var[idSystemOwner]-$var[idDept]-$authorID]
-$addStringSelectOption[Configuración del dept;deptConfig;Configura una categoría y/o canal de logs en este dept;🗃️;no;tkmConfig-bytico.oficial-menuConfigDept-$var[idSystemOwner]-$var[idDept]-$authorID]
+$addStringSelectOption[Configuración del departamento;deptConfig;Configura una categoría y/o canal de logs en este dept;🗃️;no;tkmConfig-bytico.oficial-menuConfigDept-$var[idSystemOwner]-$var[idDept]-$authorID]
 $addStringSelectOption[Mensaje de bienvenida;deptMsgB;
 Configura un mensaje al abrir ticket en este dept;👋;no;tkmConfig-bytico.oficial-menuConfigDept-$var[idSystemOwner]-$var[idDept]-$authorID]
 $addStringSelectOption[Roles permitidos;deptAllowedRole;Roles que solo podrán abrir ticket en este panel;🔧;no;tkmConfig-bytico.oficial-menuConfigDept-$var[idSystemOwner]-$var[idDept]-$authorID]
 $addStringSelectOption[Preguntas al abrir ticket;deptFormQuestionD;Añade, edita, elimina preguntas al abrir ticket en este dept;📚;no;tkmConfig-bytico.oficial-menuConfigDept-$var[idSystemOwner]-$var[idDept]-$authorID]
-$addStringSelectOption[Actualizar datos;configdeptActu;Actualiza el mensaje con los nuevos datos;🔄;no;tkmConfig-bytico.oficial-menuConfigDept-$var[idSystemOwner]-$var[idDept]-$authorID]
 $addStringSelectOption[Eliminar;deptDelete;Elimina este dept del sistema de ticket;🗑️;no;tkmConfig-bytico.oficial-menuConfigDept-$var[idSystemOwner]-$var[idDept]-$authorID]
 $endif $c[FINAL IF ABRIR MODAL]
-
-
-$else
-$sendMessage[
-
-
-
-===================
-
-===================
-
-
-
-VARIABLE GLOBAL DEL BOT
-ID: 1000000000000000000
-
-CONTENIDO:
-`$getUserVar[ticketsManagerBytico.oficial;$botID;1000000000000000000]`
-===================
-
-===================
-VARIABLE PRINCIPAL DEL SERVIDOR
-ID: $getServerVar[ticketsManagerBytico.oficial;$guildID]
-
-CONTENIDO:
-`$getUserVar[ticketsManagerBytico.oficial;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]`
-]
-
-$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]]
-
-$var[tico;0]
-$eval[$repeatMessage[$jsonArrayCount[stId];
-$$c[]sendMessage[
-===================
-
-`ID: $$c[]sum[$$c[]var[tico\]\;1\]`
-Sistema: $$c[]json[stId\;$$c[]var[tico\]\;systemName\]
-
-===================
-ID: $$c[]json[stId\;$$c[]var[tico\]\]
-
-CONTENIDO:
-`
-$$c[]getUserVar[ticketsManagerBytico.oficial\;$$c[]botID\;$$c[]json[stId\;$$c[]var[tico\]\]\]
-`
-\]
-
-$$c[]var[tico\;$$c[]sum[$$c[]var[tico\]\;1\]\]
-]]
 
 $endif $c[FIN IF ==menuConfigSystemTicket | Línea 286]
