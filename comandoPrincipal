@@ -1,4 +1,3 @@
-
 $nomention
 $c[============================]
 $c[PREFIJOS PERSONALIZABLES]
@@ -12,16 +11,34 @@ $var[prefix_statsStaff;ticket-staff]
 $var[prefix_blockedUser;ticket-blocked]
 
 
+$onlyIf[$checkContains[$message[1];$var[prefix_ticketPanel];$var[prefix_stats];$var[prefix_statsStaff];$var[prefix_blockedUser];$var[prefix_ticketConfig]]==true;]
+
+
 $c[============================]
 $c[OBTENER ID DEL SISTEMA DE TICKETS]
 $c[============================]
 
 
-$if[$checkContains[$message[1];$var[prefix_ticketConfig]]==false]
+$if[$checkContains[$message[1];$var[prefix_ticketPanel];$var[prefix_stats];$var[prefix_statsStaff];$var[prefix_blockedUser]]==true]
 $if[$message[2]==]
 $addContainer[error;ff0000]
-$addTextDisplay[❌ Formato no válido 
-Usa: `$commandTrigger$message[1] <idSistema/nombreSistema>`;error]
+$addTextDisplay[## ❌ Formato no válido
+
+**Comandos disponibles:**
+- `$commandTrigger$var[prefix_ticketConfig]`
+- - Configurar sistemas de tickets (solo Admins)
+
+- `$commandTrigger$var[prefix_ticketPanel] <idSistema/nombreSistema>`
+- - Activar sistemas de tickets (solo Admins)
+
+- `$commandTrigger$var[prefix_stats] <idSistema/nombreSistema>`
+- - Ver estadisticas de tickets (solo Admins)
+
+- `$commandTrigger$var[prefix_statsStaff] <idSistema/nombreSistema>`
+- - Ver estadisticas de tickets de un staff (solo Admins)
+
+- `$commandTrigger$var[prefix_blockedUser] <idSistema/nombreSistema>`
+- - Bloquear/desbloquear usuarios (Staffs/Admins);error]
 $stop
 $endif
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]]
@@ -57,6 +74,44 @@ $var[idSystem;$json[stId;$var[id]]]
 $endif
 $endif $c[FIN IF $checkContains[$message[1];$var[prefix_ticketConfig]]==false]
 
+
+$c[============================]
+$c[DETECTAR SI ES ADMIN O TIENE ROLES PARA CONFIGURAR EL SISTEMA O ROLES DE STAFF PARA BLOQUEAR/DESBLOQUEAR USUARIOS]
+$c[============================]
+
+$if[$message[1]!=$var[prefix_ticketConfig]]
+$if[$checkContains[$message[1];$var[prefix_stats];$var[prefix_stastsStaff];$var[prefix_ticketPanel]]==true]
+
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
+
+$var[roleAdmin;$replaceText[$replaceText[$replaceText[$replaceText[$json[roleAdmin];";;-1];[;;-1];\];;-1];,;\;;-1]]
+
+$try
+$var[isAdmin;$hasAnyRole[$guildID;$authorID;$unescape[$var[roleAdmin]]]]
+$catch
+$endtry
+
+$onlyIf[$or[$var[isAdmin]==true;$isAdmin[$authorID]==true]==true;]
+
+$else
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
+
+$var[roleStaff;$replaceText[$replaceText[$replaceText[$replaceText[$json[roleStaff];";;-1];[;;-1];\];;-1];,;\;;-1]]
+
+$try
+$var[isStaff;$hasAnyRole[$guildID;$authorID;$unescape[$var[isStaff]]]]
+$catch
+$addContainer[error;ff0000]
+$addTextDisplay[❌ Por seguridad un administrador debe de configurar primero roles de staff]
+$stop
+$endtry
+
+$onlyIf[$var[isStaff]==true;]
+
+$endif
+$endif
 
 $c[============================]
 $c[PANTALLA DE SISTEMAS ACTIVOS, CREAR SISTEMA, BORRAR SISTEMA]
@@ -226,7 +281,7 @@ $addTextDisplay[**🚫 Panel de bloqueo de usuarios**
 Usuarios bloqueados: `$replaceText[$replaceText[$checkCondition[$json[blockedCount]!=];true;$json[blockedCount];-1];false;0;-1]`;blockedUsers]
 $addSeparator[true;small;blockedUsers]
 $addActionRow[blockedPanel;blockedUsers]
-$addButtonCV2[tmAction-blockedModal-$var[idSystem];Bloquear usuario;secondary;false;🚫;blockedPanel]
-$addButtonCV2[tmAction-unBlockedModal-$var[idSystem];Desbloquear usuario;secondary;false;⛔;blockedPanel]
+$addButtonCV2[tmAction-blockedModal-bytico.oficial-$var[idSystem];Bloquear usuario;secondary;false;🚫;blockedPanel]
+$addButtonCV2[tmAction-unBlockedModal-bytico.oficial-$var[idSystem];Desbloquear usuario;secondary;false;⛔;blockedPanel]
 
 $endif $c[FIN IF $message[1]==$var[prefix_ticketConfig]]
