@@ -93,7 +93,7 @@ Permite personalizar los mensajes automáticos para cada evento del ciclo de vid
 
 Activa o configura la exportación de transcripciones al cerrar/archivar un ticket. Se envían tanto al **canal de logs** configurado como por **MD (DM)** al usuario que abrió el ticket.
 
-### 2.4 👑 Roles de admin
+### 2.4 👑 Config Roles de admin
 
 Configura los roles autorizados para administrar y configurar los sistemas de tickets del servidor (hasta **5 roles**).
 
