@@ -1,5 +1,4 @@
 $nomention
-$sendMessage[$customID]
 $textSplit[$customID;-]
 $var[action;$splitText[2]]
 $var[userId;$authorID]
@@ -30,6 +29,7 @@ $var[idChannelLogsG;false]
 $endtry
 $var[idChannelLogsG;$json[channelLogsG]]
 
+$if[$checkContains[$var[action];blocked;unBlocked]==false]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idDept]]]
 $try
 $channelExists[$json[channelLogsD]]
@@ -37,7 +37,14 @@ $catch
 $var[idChannelLogsD;false]
 $endtry
 $var[idChannelLogsD;$json[channelLogsD]]
-
+$endif
+$if[$or[$var[idChannelLogsG]!=false;$var[idChannelLogsD]!=false]==true]
+$if[$var[idChannelLogsG]!=false]
+$var[idChannelLogs;$var[idChannelLogsG]]
+$elseif[$var[idChannelLogsD]!=false]
+$var[idChannelLogs;$var[idChannelLogsD]]
+$endif
+$endif
 
 $c[============================]
 $c[VERIFICAR SI ES STAFF]
@@ -133,21 +140,19 @@ $addButtonCV2[tmAction-reviewAttention-regular-$var[idSystem]-$var[idDept];Regul
 $addButtonCV2[tmAction-reviewAttention-bad-$var[idSystem]-$var[idDept];Mala;danger;false;;actionReviewAttention]
 
 $jsonParse[$var[dataChannel]]
-$if[$or[$var[idChannelLogsG]!=false;$var[idChannelLogsD]!=false]==true]
-$if[$var[idChannelLogsG]!=false]
-$var[idChannelLogs;$var[idChannelLogsG]]
-$elseif[$var[idChannelLogsD]!=false]
-$var[idChannelLogs;$var[idChannelLogsD]]
-$endif
 $sendEmbedMessage[$var[idChannelLogs];;;;## 🔒 Ticket cerrado
 **Ticket ID:** $channelID
 **Ticket nombre:** $channelName[$channelID]
+
 **Dueño ID:** $json[owner]
 **Dueño:** <@$json[owner]>
-**Staff:** $json[staff]
-**Razón:** $replaceText[$replaceText[$var[reason]!=;true;$var[reason];-1];false;No especificada;-1]
+
+**Staff ID:** $authorID
+**Staff:** <@$authorID>
+
+**Razón:** $replaceText[$replaceText[$checkCondition[$var[reason]!=];true;$var[reason];-1];false;No especificada;-1]
+
 **Fecha:** <t:$getTimestamp:F>;ff0000;;;;;;;;]
-$endif
 
 $endif $c[FIN IF $var[action]==closedTicket]
 
@@ -167,20 +172,17 @@ $setChannelVar[ticketsManagerBytico.oficial;$jsonStringify;$channelID]
 $addContainer[success;00ff00]
 $addTextDisplay[🔓 Ticket reabierto correctamente;success]
 
-$if[$or[$var[idChannelLogsG]!=false;$var[idChannelLogsD]!=false]==true]
-$if[$var[idChannelLogsG]!=false]
-$var[idChannelLogs;$var[idChannelLogsG]]
-$elseif[$var[idChannelLogsD]!=false]
-$var[idChannelLogs;$var[idChannelLogsD]]
-$endif
 $sendEmbedMessage[$var[idChannelLogs];;;;## 🔓 Ticket reabierto
 **Ticket ID:** $channelID
 **Ticket nombre:** $channelName[$channelID]
+
 **Dueño ID:** $json[owner]
 **Dueño:** <@$json[owner]>
-**Staff:** $json[staff]
+
+**Staff ID:** $authorID
+**Staff:** <@$authorID>
+
 **Fecha:** <t:$getTimestamp:F>;ff9900;;;;;;;;]
-$endif
 $endif $c[FIN IF $var[action]==reopenTicket]
 
 
@@ -196,22 +198,22 @@ $var[idSystem;$json[systemId]]
 $var[idDept;$json[deptId]]
 
 $var[dataSystem;$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
+$jsonParse[$var[dataSystem]]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
+$var[transcription;$json[transcription]]
 
 $jsonParse[$var[dataChannel]]
-$if[$or[$var[idChannelLogsG]!=false;$var[idChannelLogsD]!=false]==true]
-$if[$var[idChannelLogsG]!=false]
-$var[idChannelLogs;$var[idChannelLogsG]]
-$elseif[$var[idChannelLogsD]!=false]
-$var[idChannelLogs;$var[idChannelLogsD]]
-$endif
 $sendEmbedMessage[$var[idChannelLogs];;;;## 🗑️ Ticket Eliminado
 **Ticket ID:** $channelID
 **Ticket nombre:** $channelName[$channelID]
+
 **Dueño ID:** $json[owner]
 **Dueño:** <@$json[owner]>
-**Staff:** $json[staff]
+
+**Staff ID:** $authorID
+**Staff:** <@$authorID>
+
 **Fecha:** <t:$getTimestamp:F>;ff0000;;;;;;;;]
-$endif
 
 $jsonParse[$var[dataSystem]]
 $var[stCola;$json[stCola]]
@@ -249,7 +251,8 @@ $var[question3Response;$json[question4;response]]
 $var[question4Name;$json[question5;name]]
 $var[question4Response;$json[question5;response]]
 $var[ticketOpenByColaSystem;
-Ticket abierto automaticamente por el sistema de tickets en cola]
+
+-# Ticket abierto automaticamente por el sistema de tickets en cola]
 $jsonUnset[ticketsCola;0]
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[stCola]]
 
@@ -270,6 +273,7 @@ $else
 $deleteChannels[$channelID]
 $stop
 $endif
+$var[deleteChannel;true]
 $endif $c[FIN IF $var[action]==deleteTicket]
 
 
@@ -464,7 +468,7 @@ $jsonArrayAppendJSON[ticketsCola;{"userId":"$authorID","DeptId":"$var[idDept]","
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idStCola]]
 
 $addContainer[stCola;00ff00]
-$addTextDisplay[✅ TU ticket fué añadido en la cola
+$addTextDisplay[✅ Tu ticket fué añadido en la cola
 -# Se abrira automaticamente cuando sea posible;stCola]
 $else
 $addContainer[stCola;ff0000]
@@ -510,12 +514,12 @@ $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idDept]]]
 
 $if[$json[categoryDept]!=]
 $var[idCategory;$json[categoryDept]]
-$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
 $else
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
 $var[idCategory;$json[categoryG]]
 $endif
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
 $var[nameTicket;$replaceText[$replaceText[$checkCondition[$json[nameTicket]!=];true;$json[nameTicket];-1];false;{dept.icon}{owner_ticket.name};-1]]
 
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idDept]]]
@@ -557,21 +561,18 @@ $var[text;$replaceText[$replaceText[$checkCondition[$var[msOpenTicket]!=];true;$
 $addContainer[openTicket;00ff00]
 $addTextDisplay[$replaceText[$replaceText[$var[text];{owner_ticket.mention};<@$authorID>;-1];{ticket.mention};<#$var[idChannelTicket]>;-1];openTicket]
 
-$if[$or[$var[idChannelLogsG]!=false;$var[idChannelLogsD]!=false]==true]
-$if[$var[idChannelLogsG]!=false]
-$var[idChannelLogs;$var[idChannelLogsG]]
-$elseif[$var[idChannelLogsD]!=false]
-$var[idChannelLogs;$var[idChannelLogsD]]
-$endif
 $sendEmbedMessage[$var[idChannelLogs];;;;## ✅ Ticket abierto
 **Ticket ID:** $var[idChannelTicket]
 **Ticket nombre:** $channelName[$var[idChannelTicket]]
+
 **Dueño ID:** $authorID
 **Dueño:** <@$authorID>
+
 **Dept icono:** $json[deptIcon]
 **Dept nombre:** $json[deptName]
-**Fecha:** <t:$getTimestamp:F>;00ff00;;;;;;;;]
-$endif
+
+**Fecha:** <t:$getTimestamp:F>
+$var[ticketOpenByColaSystem];00ff00;;;;;;;;]
 $endif $c[FIN IF $var[action]==ticketOpen]
 
 
@@ -621,21 +622,17 @@ $addContainer[reclaim;00ff00]
 $var[text;$replaceText[$replaceText[$checkCondition[$json[msReclaimTicket]!=];true;$json[msReclaimTicket];-1];false;{staff.mention} reclamó el ticket;-1]]
 $addTextDisplay[$replaceText[$replaceText[$var[text];{staff.mention};<@$authorID>;-1];{staff_role.mention};$var[staffRole];-1];reclaim]
 $jsonParse[$var[dataChannel]]
-$if[$or[$var[idChannelLogsG]!=false;$var[idChannelLogsD]!=false]==true]
-$if[$var[idChannelLogsG]!=false]
-$var[idChannelLogs;$var[idChannelLogsG]]
-$elseif[$var[idChannelLogsD]!=false]
-$var[idChannelLogs;$var[idChannelLogsD]]
-$endif
 $sendEmbedMessage[$var[idChannelLogs];;;;## 🙋 Ticket reclamado
 **Ticket ID:** $var[idChannelTicket]
 **Ticket nombre:** $channelName[$channelID]
+
 **Dueño ID:** $json[owner]
 **Dueño:** <@$json[owner]>
+
 **Staff ID:** $authorID
 **Staff:** <@$authorID>
+
 **Fecha:** <t:$getTimestamp:F>;6e00ff;;;;;;;;]
-$endif
 $elseif[$json[staff]==$authorID]
 $jsonSetString[staff;none]
 $setChannelVar[ticketsManagerBytico.oficial;$jsonStringify;$channelID]
@@ -646,21 +643,17 @@ $var[text;$replaceText[$replaceText[$checkCondition[$json[msUnclaimTicket]!=];tr
 {staff_role.mention};-1]]
 $addTextDisplay[$replaceText[$replaceText[$var[text];{staff.mention};<@$authorID>;-1];{staff_role.mention};$var[staffRole];-1];unclaimed]
 $jsonParse[$var[dataChannel]]
-$if[$or[$var[idChannelLogsG]!=false;$var[idChannelLogsD]!=false]==true]
-$if[$var[idChannelLogsG]!=false]
-$var[idChannelLogs;$var[idChannelLogsG]]
-$elseif[$var[idChannelLogsD]!=false]
-$var[idChannelLogs;$var[idChannelLogsD]]
-$endif
 $sendEmbedMessage[$var[idChannelLogs];;;;## 🙋 Staff retiró reclamación 
 **Ticket ID:** $var[idChannelTicket]
 **Ticket nombre:** $channelName[$channelID]
+
 **Dueño ID:** $json[owner]
 **Dueño:** <@$json[owner]>
+
 **Staff ID:** $authorID
 **Staff:** <@$authorID>
+
 **Fecha:** <t:$getTimestamp:F>;6e00ff;;;;;;;;]
-$endif
 $else
 $ephemeral
 $addContainer[error;ff0000]
@@ -711,21 +704,17 @@ $addContainer[success;00ff00]
 $addTextDisplay[✅ Ticket valorado correctamente;success]
 
 $jsonParse[$var[dataChannel]]
-$if[$or[$var[idChannelLogsG]!=false;$var[idChannelLogsD]!=false]==true]
-$if[$var[idChannelLogsG]!=false]
-$var[idChannelLogs;$var[idChannelLogsG]]
-$elseif[$var[idChannelLogsD]!=false]
-$var[idChannelLogs;$var[idChannelLogsD]]
-$endif
 $sendEmbedMessage[$var[idChannelLogs];;;;## 🌟 Ticket valorado
 **Ticket ID:** $var[idChannelTicket]
 **Ticket nombre:** $channelName[$channelID]
+
 **Dueño ID:** $json[owner]
 **Dueño:** <@$json[owner]>
+
 **Reseña:** $var[value]
+
 **Fecha:** <t:$getTimestamp:F> 
 ;ffff00;;;;;;;;]
-$endif
 $stop
 $endif $c[FIN IF $var[action]==reviewAttention]
 
@@ -753,6 +742,7 @@ $if[$var[action]==addUser]
 $var[userId;$inputValues[userId;,]]
 
 $jsonParse[$getChannelVar[ticketsManagerBytico.oficial;$channelID]]
+$var[owner;$json[owner]]
 
 $if[$jsonExists[users]==false]
 $jsonArray[users]
@@ -766,6 +756,21 @@ $editChannelPerms[$channelID;$var[userId];+readmessages]
 $responseMode[reply]
 $addContainer[addUser;00ff00]
 $addTextDisplay[Usuario <$var[userId]> agregado al ticket correctamente;addUser]
+
+$sendEmbedMessage[$var[idChannelLogs];;;;## ➕ Usuario agregado al ticket
+**Ticket ID:** $channelID
+**Ticket nombre:** $channelName[$channelID]
+
+**Dueño ID:** $var[owner]
+**Dueño:** <@$var[owner]>
+
+**Staff ID:** $authorID
+**Staff:** <@$authorID>
+
+**Usuario agregado:** <@$var[userId]>
+
+**Fecha:** <t:$getTimestamp:F> 
+;6e00ff;;;;;;;;]
 $stop
 $endif $c[FIN IF $var[action]==addUser]
 
@@ -812,6 +817,7 @@ $textSplit[$inputValues[userId;,];-]
 $var[userId;$splitText[1]]
 $var[userIndex;$splitText[2]]
 $jsonParse[$getChannelVar[ticketsManagerBytico.oficial;$channelID]]
+$var[owner;$json[owner]]
 $jsonUnset[users;$var[userIndex]]
 $setChannelVar[ticketsManagerBytico.oficial;$jsonStringify;$channelID]
 
@@ -819,6 +825,21 @@ $editChannelPerms[$channelID;$var[userId];-readmessages]
 $responseMode[reply]
 $addContainer[addUser;00ff00]
 $addTextDisplay[Usuario <$var[userId]> removido ticket correctamente;addUser]
+
+$sendEmbedMessage[$var[idChannelLogs];;;;## ➖ Usuario removido del ticket
+**Ticket ID:** $channelID
+**Ticket nombre:** $channelName[$channelID]
+
+**Dueño ID:** $var[owner]
+**Dueño:** <@$var[owner]>
+
+**Staff ID:** $authorID
+**Staff:** <@$authorID>
+
+**Usuario removido:** <@$var[userId]>
+
+**Fecha:** <t:$getTimestamp:F> 
+;6e00ff;;;;;;;;]
 $stop
 $endif $c[FIN IF $var[action]==removeUser]
 
@@ -829,7 +850,6 @@ $c[============================]
 
 
 $if[$var[action]==blockedModal]
-$var[idSystem;$splitText[3]]
 $newModal[tmAction-blockedUser-bytico.oficial-$var[idSystem]-$var[idDept];Bloquear usuario]
 $addTextDisplay[**🚫 Bloquear usuario del sistema de tickets**]
 $addLabel[labelBlockedUser;👤 Selecciona el usuario a bloquear;]
@@ -846,10 +866,13 @@ $c[============================]
 
 
 $if[$var[action]==blockedUser]
-$var[idSystem;$splitText[3]]
 $var[userId;$inputValues[userId;,]]
 
+$try
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$var[userId];$var[idSystem]]]
+$catch
+$jsonParse[{}]
+$endtry
 
 $if[$jsonExists[blocked]==false]
 $jsonSetJSON[blocked;{}]
@@ -902,6 +925,19 @@ $responseMode[reply]
 $ephemeral
 $addContainer[blockedUser;00ff00]
 $addTextDisplay[🚫 Usuario <@$var[userId]> bloqueado correctamente;blockedUser]
+
+$sendEmbedMessage[$var[idChannelLogs];;;;## 🚫 Usuario bloqueado
+**Usuario ID:** $var[userId]
+**Usuario:** <@$var[userId]>
+
+**Staff ID:** $authorID
+**Staff:** <@$authorID>
+
+**Tiempo:** $input[duration]
+**Razón:** $input[reason]
+
+**Fecha:** <t:$getTimestamp:F> 
+;6e00ff;;;;;;;;]
 $stop
 $endif $c[FIN IF $var[action]==blockedUser]
 
@@ -926,10 +962,13 @@ $c[============================]
 
 
 $if[$var[action]==unBlockedUser]
-$var[idSystem;$splitText[3]]
 $var[userId;$inputValues[userId;,]]
 
+$try
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$var[userId];$var[idSystem]]]
+$catch
+$jsonParse[{}]
+$endtry
 
 $if[$jsonExists[blocked]==false]
 $jsonSetJSON[blocked;{}]
@@ -958,6 +997,16 @@ $responseMode[reply]
 $ephemeral
 $addContainer[unBlockedUser;00ff00]
 $addTextDisplay[🚫 Usuario <@$var[userId]> desbloqueado correctamente;unBlockedUser]
+
+$sendEmbedMessage[$var[idChannelLogs];;;;## 🚫 Usuario desbloqueado
+**Usuario ID:** $var[userId]
+**Usuario:** <@$var[userId]>
+
+**Staff ID:** $authorID
+**Staff:** <@$authorID>
+
+**Fecha:** <t:$getTimestamp:F> 
+;6e00ff;;;;;;;;]
 $endif $c[FIN IF $var[action]==unBlockedUser]
 
 
@@ -983,4 +1032,17 @@ $modifyChannel[$channelID;$input[name];!unchanged;!unchanged;!unchanged;!unchang
 $ephemeral
 $addContainer[success;00ff00]
 $addTextDisplay[✅ Se cambió correctamente el nombre del ticket;success]
+
+$sendEmbedMessage[$var[idChannelLogs];;;;## 🪪 Cambio nombre ticket
+**Staff ID:** $authorID
+**Staff:** <@$authorID>
+
+**Nuevo nombre:** $input[name]
+
+**Fecha:** <t:$getTimestamp:F> 
+;6e00ff;;;;;;;;]
+$endif
+
+$if[$var[deleteChannel]==true]
+$deleteChannels[$channelID]
 $endif
