@@ -23,22 +23,8 @@ $if[$checkContains[$message[1];$var[prefix_ticketPanel];$var[prefix_stats];$var[
 $if[$message[2]==]
 $addContainer[error;ff0000]
 $addTextDisplay[## ❌ Formato no válido
-
-**Comandos disponibles:**
-- `$commandTrigger$var[prefix_ticketConfig]`
-- - Configurar sistemas de tickets (solo Admins)
-
-- `$commandTrigger$var[prefix_ticketPanel] <idSistema/nombreSistema>`
-- - Activar sistemas de tickets (solo Admins)
-
-- `$commandTrigger$var[prefix_stats] <idSistema/nombreSistema>`
-- - Ver estadisticas de tickets (solo Admins)
-
-- `$commandTrigger$var[prefix_statsStaff] <idSistema/nombreSistema>`
-- - Ver estadisticas de tickets de un staff (solo Admins)
-
-- `$commandTrigger$var[prefix_blockedUser] <idSistema/nombreSistema>`
-- - Bloquear/desbloquear usuarios (Staffs/Admins);error]
+**Usa:**
+`$commandTrigger$message[1] <idSistema/nombreSistema>`;error]
 $stop
 $endif
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]]
@@ -78,6 +64,7 @@ $endif $c[FIN IF $checkContains[$message[1];$var[prefix_ticketConfig]]==false]
 $c[============================]
 $c[DETECTAR SI ES ADMIN O TIENE ROLES PARA CONFIGURAR EL SISTEMA O ROLES DE STAFF PARA BLOQUEAR/DESBLOQUEAR USUARIOS]
 $c[============================]
+
 
 $if[$message[1]!=$var[prefix_ticketConfig]]
 $if[$checkContains[$message[1];$var[prefix_stats];$var[prefix_stastsStaff];$var[prefix_ticketPanel]]==true]
@@ -213,8 +200,9 @@ $addStringSelect[tmAction-newTicket;$json[msgPanel;textMenu];0;1;no;meuTicket]
 
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
 
+$var[loop;$cropText[$repeatMessage[4;$repeatMessage[3;t]];$jsonArrayCount[depts];]]
 $var[tico;0]
-$eval[$repeatMessage[$jsonArrayCount[depts];
+$eval[$replaceText[$var[loop];t;
 $$c[]jsonParse[$$c[]getUserVar[ticketsManagerBytico.oficial\;$$c[]botID\;$$c[]var[idSystem\]\]\]
 $$c[]var[idDept\;$$c[]json[depts\;$$c[]var[tico\]\]\]
 
@@ -223,7 +211,7 @@ $$c[]jsonParse[$$c[]getUserVar[ticketsManagerBytico.oficial\;$$c[]botID\;$$c[]va
 $$c[]addStringSelectOption[$$c[]json[deptName\]\;$$c[]var[idSystem\]-$$c[]var[tico\]-$$c[]var[idDept\]\;$$c[]json[deptDescription\]\;$$c[]json[deptIcon\]\;no\;tmAction-newTicket\]
 
 $$c[]var[tico\;$$c[]sum[$$c[]var[tico\]\;1\]\]
-]]
+;-1]]
 
 
 $c[============================]
