@@ -109,19 +109,19 @@ Ajusta las reglas generales de atención:
 - Activación del sistema de reclamo
 - Permisos sobre quiénes pueden cerrar tickets
 
-### 2.7 📁 Config Límites de tickets
+### 2.7 🎫 Config Límites de tickets
 
 Controla la concurrencia de tickets abiertos para evitar saturación en el servidor o abusos por usuario.
 
-#### 2.7.1 📁 Límite por servidor
+#### 2.7.1 🎫 Límite por servidor
 
 Establece el máximo de tickets abiertos simultáneamente en el sistema. Al alcanzarse, no se podrán abrir nuevos canales hasta que se cierre y elimine uno —a menos que esté activo el sistema de cola, en cuyo caso el ticket queda en espera.
 
-#### 2.7.2 📁 Límite por usuario
+#### 2.7.2 🎫 Límite por usuario
 
 Limita cuántos tickets abiertos puede mantener un mismo usuario sumando todos los departamentos del sistema.
 
-#### 2.7.3 📁 Límite por departamento
+#### 2.7.3 🎫 Límite por departamento
 
 Limita cuántos tickets abiertos puede tener un usuario dentro de un mismo departamento.
 
