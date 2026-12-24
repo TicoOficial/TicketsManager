@@ -1,6 +1,6 @@
 # Tickets Manager
 
-Sistema avanzado de tickets para BDFD construido sobre **Componentes V2**, con soporte para múltiples paneles/sistemas independientes, departamentos personalizables, formularios, transcripciones, bloqueo de usuarios y cola automática.
+Sistema avanzado de tickets para Discord construido sobre **Componentes V2**, con soporte para múltiples paneles/sistemas independientes, departamentos personalizables, formularios, transcripciones, bloqueo de usuarios y cola automática.
 
 ## Índice
 
@@ -13,17 +13,18 @@ Sistema avanzado de tickets para BDFD construido sobre **Componentes V2**, con s
   - [2.1 Mensaje del panel](#21--mensaje-del-panel)
   - [2.2 Mensajes de respuestas](#22--mensajes-de-respuestas)
   - [2.3 Transcripciones](#23--transcripciones)
-  - [2.4 Roles de staff](#24--roles-de-staff)
-  - [2.5 Preferencias](#25--preferencias)
-  - [2.6 Límites de tickets](#26--límites-de-tickets)
-    - [2.6.1 Límite por servidor](#261--límite-por-servidor)
-    - [2.6.2 Límite por usuario](#262--límite-por-usuario)
-    - [2.6.3 Límite por departamento](#263--límite-por-departamento)
-  - [2.7 Sistema de tickets en cola](#27--sistema-de-tickets-en-cola)
-  - [2.8 Formulario global (preguntas al abrir ticket)](#28--formulario-global-preguntas-al-abrir-ticket)
-  - [2.9 Bloqueo de usuarios](#29--bloqueo-de-usuarios)
-    - [2.9.1 Bloquear usuario](#291--bloquear-usuario)
-    - [2.9.2 Desbloquear usuario](#292--desbloquear-usuario)
+  - [2.4 Roles de admin](#24--roles-de-admin)
+  - [2.5 Roles de staff](#25--roles-de-staff)
+  - [2.6 Preferencias](#26--preferencias)
+  - [2.7 Límites de tickets](#27--límites-de-tickets)
+    - [2.7.1 Límite por servidor](#271--límite-por-servidor)
+    - [2.7.2 Límite por usuario](#272--límite-por-usuario)
+    - [2.7.3 Límite por departamento](#273--límite-por-departamento)
+  - [2.8 Sistema de tickets en cola](#28--sistema-de-tickets-en-cola)
+  - [2.9 Formulario global (preguntas al abrir ticket)](#29--formulario-global-preguntas-al-abrir-ticket)
+  - [2.10 Bloqueo de usuarios](#210--bloqueo-de-usuarios)
+    - [2.10.1 Bloquear usuario](#2101--bloquear-usuario)
+    - [2.10.2 Desbloquear usuario](#2102--desbloquear-usuario)
 - [3.0 Múltiples departamentos](#30--múltiples-departamentos)
   - [3.1 Configuración de departamentos](#31--configuración-de-departamentos)
   - [3.2 Estilo del departamento](#32--estilo-del-departamento)
@@ -92,11 +93,15 @@ Permite personalizar los mensajes automáticos para cada evento del ciclo de vid
 
 Activa o configura la exportación de transcripciones al cerrar/archivar un ticket. Se envían tanto al **canal de logs** configurado como por **MD (DM)** al usuario que abrió el ticket.
 
-### 2.4 👔 Config Roles de staff
+### 2.4 👑 Roles de admin
+
+Configura los roles autorizados para administrar y configurar los sistemas de tickets del servidor (hasta **5 roles**).
+
+### 2.5 👔 Config Roles de staff
 
 Define los roles con acceso operativo a los tickets del sistema (hasta **5 roles**).
 
-### 2.5 🔩 Config Preferencias
+### 2.6 🔩 Config Preferencias
 
 Ajusta las reglas generales de atención:
 
@@ -104,39 +109,39 @@ Ajusta las reglas generales de atención:
 - Activación del sistema de reclamo
 - Permisos sobre quiénes pueden cerrar tickets
 
-### 2.6 📁 Config Límites de tickets
+### 2.7 📁 Config Límites de tickets
 
 Controla la concurrencia de tickets abiertos para evitar saturación en el servidor o abusos por usuario.
 
-#### 2.6.1 📁 Límite por servidor
+#### 2.7.1 📁 Límite por servidor
 
 Establece el máximo de tickets abiertos simultáneamente en el sistema. Al alcanzarse, no se podrán abrir nuevos canales hasta que se cierre y elimine uno —a menos que esté activo el sistema de cola, en cuyo caso el ticket queda en espera.
 
-#### 2.6.2 📁 Límite por usuario
+#### 2.7.2 📁 Límite por usuario
 
 Limita cuántos tickets abiertos puede mantener un mismo usuario sumando todos los departamentos del sistema.
 
-#### 2.6.3 📁 Límite por departamento
+#### 2.7.3 📁 Límite por departamento
 
 Limita cuántos tickets abiertos puede tener un usuario dentro de un mismo departamento.
 
-### 2.7 📬 Config Sistema de tickets en cola
+### 2.8 📬 Config Sistema de tickets en cola
 
 Almacena solicitudes cuando se llena el cupo máximo de tickets abiertos en el servidor y las abre automáticamente conforme se liberan espacios. Permite definir un máximo de hasta **30 tickets en cola**.
 
-### 2.8 📚 Config Formulario (preguntas al abrir ticket)
+### 2.9 📚 Config Formulario (preguntas al abrir ticket)
 
 Configura preguntas previas a la apertura para obtener contexto del problema antes de crear el canal.
 
-### 2.9 🚫 Bloqueo de usuarios
+### 2.10 🚫 Bloqueo de usuarios
 
 Controla el acceso al sistema de tickets para evitar spam, abusos o mal uso por parte de ciertos usuarios.
 
-#### 2.9.1 ⛔ Bloquear usuario
+#### 2.10.1 ⛔ Bloquear usuario
 
 Permite bloquear a un usuario del sistema durante un tiempo específico (por ejemplo, en `s`, `m`, `h` o `d`) indicando el motivo. Mientras el bloqueo esté activo, el usuario no podrá abrir nuevos tickets. Ideal para moderar a quienes hagan mal uso del sistema.
 
-#### 2.9.2 ✅ Desbloquear usuario
+#### 2.10.2 ✅ Desbloquear usuario
 
 Permite seleccionar a un usuario actualmente bloqueado para levantarle la restricción de inmediato y que pueda volver a abrir tickets con normalidad.
 
