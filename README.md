@@ -224,4 +224,5 @@ Cualquier modificación realizada al código, variables, estructura o configurac
 
 - **Desarrollador:** [Tico#](https://discord.com/users/635160512832733185)
 - **API (Transcripción):** [Edgajuman](https://discord.com/users/836623013641191464)
+  - **Web:** [Akiomae](https://akiomae.xyz/)
 - **Tester:** [TwisSpark](https://discord.com/users/990122876411727882)
