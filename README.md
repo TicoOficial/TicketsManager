@@ -38,6 +38,7 @@ Sistema avanzado de tickets para BDFD construido sobre **Componentes V2**, con s
   - [4.2 Etiquetas en el nombre de los tickets](#42--etiquetas-en-el-nombre-de-los-tickets)
   - [4.3 Etiquetas de formulario](#43--etiquetas-de-formulario)
 - [5.0 Importante](#50--importante)
+- [6.0 Créditos](#60--créditos)
 
 ---
 
@@ -93,7 +94,7 @@ Permite personalizar los mensajes automáticos para cada evento del ciclo de vid
 
 Activa o configura la exportación de transcripciones al cerrar/archivar un ticket. Se envían tanto al **canal de logs** configurado como por **MD (DM)** al usuario que abrió el ticket.
 
-### 2.4 👑 Config Roles de admin
+### 2.4 👑 Roles de admin
 
 Configura los roles autorizados para administrar y configurar los sistemas de tickets del servidor (hasta **5 roles**).
 
@@ -109,19 +110,19 @@ Ajusta las reglas generales de atención:
 - Activación del sistema de reclamo
 - Permisos sobre quiénes pueden cerrar tickets
 
-### 2.7 🎫 Config Límites de tickets
+### 2.7 📁 Config Límites de tickets
 
 Controla la concurrencia de tickets abiertos para evitar saturación en el servidor o abusos por usuario.
 
-#### 2.7.1 🎫 Límite por servidor
+#### 2.7.1 📁 Límite por servidor
 
 Establece el máximo de tickets abiertos simultáneamente en el sistema. Al alcanzarse, no se podrán abrir nuevos canales hasta que se cierre y elimine uno —a menos que esté activo el sistema de cola, en cuyo caso el ticket queda en espera.
 
-#### 2.7.2 🎫 Límite por usuario
+#### 2.7.2 📁 Límite por usuario
 
 Limita cuántos tickets abiertos puede mantener un mismo usuario sumando todos los departamentos del sistema.
 
-#### 2.7.3 🎫 Límite por departamento
+#### 2.7.3 📁 Límite por departamento
 
 Limita cuántos tickets abiertos puede tener un usuario dentro de un mismo departamento.
 
@@ -218,3 +219,9 @@ Permiten inyectar las preguntas y respuestas del formulario dentro del mensaje d
 ## 5.0 ⚠️ IMPORTANTE
 
 Cualquier modificación realizada al código, variables, estructura o configuración interna del sistema hará que **pierdas automáticamente el derecho a recibir soporte técnico**.
+
+## 6.0 🙌 Créditos
+
+- **Desarrollador:** [Tico#](https://discord.com/users/635160512832733185)
+- **API (Transcripción):** [Edgajuman](https://discord.com/users/836623013641191464)
+- **Tester:** [TwisSpark](https://discord.com/users/990122876411727882)
