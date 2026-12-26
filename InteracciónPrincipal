@@ -162,7 +162,7 @@ $jsonSetString[msgG;$var[msgG]]
 $jsonSetString[stCola;$var[stCola]]
 $jsonArray[depts]
 
-$setUserVar[ticketsManagerBytico.oficial;{"roleStaff":[\]};$botID;$json[configG]]
+$setUserVar[ticketsManagerBytico.oficial;{"roleStaff":[\],"roleAdmin":[\]};$botID;$json[configG]]
 $setUserVar[ticketsManagerBytico.oficial;{"formQuestionG":[\]};$botID;$json[preferences]]
 $setUserVar[ticketsManagerBytico.oficial;{};$botID;$json[msgG]]
 $setUserVar[ticketsManagerBytico.oficial;{"ticketsCola":[\]};$botID;$json[stCola]]
@@ -230,9 +230,22 @@ $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$splitText[4]]]
 $if[$jsonArrayCount[depts]>11]
 $ephemeral
 $addContainer[error;ff0000]
-$addTextDisplay[❌ Máximo de departamentos alcanzado **10/10**;error]
+$addTextDisplay[❌ Máximo de departamentos alcanzado **12/12**;error]
 $stop
 $endif
+
+$try
+$async[reaction]
+$addReactions[$input[deptIcon]]
+$endasync
+$await[reaction]
+$clearReactions[$channelID;$messageID;!all]
+$catch
+$ephemeral
+$addContainer[error;ff0000]
+$addTextDisplay[❌ El Icono tiene que ser un emoji;error]
+$stop
+$endtry
 
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;1000000000000000000]]
 $var[st;$json[st]]
@@ -260,7 +273,6 @@ $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;1000000000000000000]]
 $jsonSetString[st;$sum[$json[st];$var[sumEnd]]]
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;1000000000000000000]
 
-$responseMode[reply]
 $ephemeral
 $addContainer[success;00ff00]
 $addTextDisplay[✅ Departamento creado correctamente;success]
@@ -442,7 +454,7 @@ $var[roleStaff;$replaceText[<@&$replaceText[$replaceText[$replaceText[$json[role
 $var[roleAdmin;$replaceText[<@&$replaceText[$replaceText[$replaceText[$json[roleAdmin];, ;><@&;-1];[;;-1];\];;-1]>;<@&>;❌;-1]]
 $var[transcription;$replaceText[$replaceText[$checkCondition[$and[$json[transcription]!=off;$json[transcription]!=]==true];true;✅;-1];false;❌;-1]]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idPreferences]]]
-$var[stCola;$replaceText[$replaceText[$checkCondition[$json[stCola;0]!=];true;✅;-1];false;❌;-1]]
+$var[stCola;$replaceText[$replaceText[$checkCondition[$and[$json[stCola;0]!=;$json[stCola;0]!=off]==true];true;✅;-1];false;❌;-1]]
 $var[stColaLimit;$replaceText[$replaceText[$checkCondition[$json[stCola;1]!=];true;`$json[stCola;1]`;-1];false;`30`;-1]]
 $var[limitServer;$replaceText[$replaceText[$checkCondition[$json[limitServer]!=];true;`$json[limitServer]`;-1];false;`99`;-1]]
 $var[limitDept;$replaceText[$replaceText[$checkCondition[$json[limitDept]!=];true;`$json[limitDept]`;-1];false;`99`;-1]]
@@ -456,33 +468,40 @@ $addContainer[tkmConfig-display;6e00ff]
 $addTextDisplay[## ⚙️ Configurando Sistema de tickets;tkmConfig-display]
 $addTextDisplay[
 **🆔 ID:** `$var[idVisual]`
-**✏️ Nombre:** $var[systemName]
-
+**✏️ Nombre:** $var[systemName];tkmConfig-display]
+$addCollapsible[configG;tkmConfig-display]
+$addCollapsibleItem[displayConfigG;🗃️ Configuración general;configG;Categoria, canal de logs, roles admin y staff;no]
+$addTextDisplay[
 **📂 Categoria global:** $var[category]
 **✉️ Canal de logs global:** $var[channelLog]
 **🪪 Nombre de los tickets:** $var[nameTicket]
 **👑 Roles de admin:** $var[roleAdmin]
-**👔 Roles de staff:** $var[roleStaff]
-
+**👔 Roles de staff:** $var[roleStaff];displayConfigG]
+$addCollapsible[extraFeatures;tkmConfig-display]
+$addCollapsibleItem[displayExtraFeatures;⚙️ Funciones adicionales;extraFeatures;Transcripción, tickets en cola, formulario;no]
+$addTextDisplay[
 **📖 Transcripción:** $var[transcription]
 **📬 Tickets en cola:** $var[stCola]
 - **Límite de tickets en cola:** $var[stColaLimit]
-
+**📚 ¿Preguntas al abrir ticket?:** $var[formQuestionG];displayExtraFeatures]
+$addCollapsible[preferences;tkmConfig-display]
+$addCollapsibleItem[displayPreferences;🔧 Preferencias;preferences;¿Reclamar tickets?, ¿Razón al cerrar ticket?, ¿Quién puede cerrar tickets?;no]
+$addTextDisplay[
 **🙋 ¿Reclamar tickets?:** $var[reclaimTicket]
 **❓ ¿Razón al cerrar ticket?:** $var[reasonClosedTicket]
-**🔒 ¿Quién puede cerrar tickets?:** $var[canClosedTicket]
-
+**🔒 ¿Quién puede cerrar tickets?:** $var[canClosedTicket];displayPreferences]
+$addCollapsible[limitTicket;tkmConfig-display]
+$addCollapsibleItem[displayLimitTicket;🎫 Límites de tickets;limitTicket;Límites de tickets configurados;no]
+$addTextDisplay[
 **🎫 Límite de tickets en el servidor:** $var[limitServer]
 **🎫 Límite de tickets por usuario:** $var[limitUser]
-**🎫 Límite de tickets por departamento:** $var[limitDept]
-
-**📚 ¿Preguntas al abrir ticket?:** $var[formQuestionG]
-
+**🎫 Límite de tickets por departamento:** $var[limitDept];displayLimitTicket]
+$addTextDisplay[
 **🏷️ Departamentos (opciones de tickets):** `$var[deptCount]/12`;tkmConfig-display]
 $jsonParse[$var[dataSystem]]
 $addSeparator[true;small;tkmConfig-display]
 $addActionRow[tmV1AdmSystems-tkmConfigMenu;tkmConfig-display]
-$addStringSelect[tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]-$authorID;⚙️ Configurar;1;1;;tmV1AdmSystems-tkmConfigMenu]
+$addStringSelect[tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]-$authorID;⚙️ Configurar sistema;1;1;;tmV1AdmSystems-tkmConfigMenu]
 $addStringSelectOption[Actualizar datos;$var[idVisual]-$var[idSystem]-dataUpdate;Actualiza este mensaje con la nueva configuración del sistema;🔄;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]-$authorID]
 $addStringSelectOption[Mensaje del panel;msgPanel;Mensaje a mostrar junto a los departamentos;🗒️;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]-$authorID]
 $addStringSelectOption[Configurar transcripciones;transcription;Activa o Desactiva las transcripciones;📖;;tmV1AdmSystems-tkmConfigMenuOptions-$var[idSystem]-$authorID]
@@ -558,7 +577,7 @@ $addRoleSelect[tkmConfig-roleAdmin;Roles del servidor;;;;tkmConfig-labelRoleAdmi
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$splitText[3]]]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
 
-$if[$jsonArrayCount[roleStaff]>0]
+$if[$jsonArrayCount[roleAdmin]>0]
 $addLabel[tkmConfig-labelRoleAdminRemove;⛔ Selecciona un rol a remover;💡: Solo salen los roles ya configurados]
 $addStringSelect[tkmConfig-menuRoleAdminRemove;Remover un rol de admin;;;
 ;tkmConfig-labelRoleAdminRemove]
@@ -615,7 +634,8 @@ $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[msgG]]]
 $addTextDisplay[**📝 Configurando mensajes de respuestas**]
 $addTextInput[msOpenTicket;paragraph;📃 Mensaje de ticket abierto;30;500;no;$json[msOpenTicket];Tu ticket se ha creado correctamente {btnOpen};💡: Puedes consultar la wiki en GitHub para las etiquetas]
 $addTextInput[msBTicket;paragraph;👋 Mensaje en el ticket;30;500;no;$json[msBTicket;text];Bienvenido a tu ticket, espera al staff;💡: Puedes consultar la wiki en GitHub para las etiquetas]
-$addTextInput[msBColor;short;👋 Color al mensaje en el ticket;6;6;no;$json[msBTicket;color];6e00ff;]
+$addLabel[labelColor;👋 Color del mensaje en el ticket;]
+$addColorPicker[msBColor;labelColor;no;$json[msBTicket;color]]
 
 $elseif[$message==stCola]
 $addTextDisplay[**📬 Configurando el sistema de tickets en cola**]
@@ -672,9 +692,9 @@ $addCheckbox[deleteQuestion;false;labelDeleteQuestion]
 
 $elseif[$message==newDept]
 $addTextDisplay[**🏷️ Creando un nuevo departamento**]
-$addTextInput[deptIcon;short;💡 Coloca el emoji del dept;0;100;yes;; Ejemplo: 🆘;]
+$addTextInput[deptIcon;short;💡 Coloca el icono del dept;0;100;yes;; Ejemplo: 🆘;]
 $addTextInput[deptName;short;✏️ Coloca el nombre del dept;3;100;yes;; Ejemplo: Soporte;]
-$addTextInput[deptDescription;paragraph;📝 Descripción del dept;3;100;yes;; Ejemplo: Abre ticket acá para ayudarte;]
+$addTextInput[deptDescription;paragraph;📝 Descripción del dept;3;100;no;; Ejemplo: Abre ticket acá para ayudarte;]
 
 
 $c[============================]
@@ -696,17 +716,23 @@ $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idDept]]]
 
 $addContainer[configDept;6e00ff]
 $addTextDisplay[## 🏷️ Configurar departamento de ticket;configDept]
-$addTextDisplay[Configura a tu gusto este departamento
-
+$addTextDisplay[Configura a tu gusto este departamento;configDept]
+$addCollapsible[style;configDept]
+$addCollapsibleItem[displayStyle;🔖 Estilo;style;Icono, nombre, descripción;no]
+$addTextDisplay[
 **🏷️ Icono del departamento:** $json[deptIcon]
 **✏️ Nombre del departamento:** $json[deptName]
-**📝 Descripción del departamento:** $json[deptDescription]
-
+**📝 Descripción del departamento:** $json[deptDescription];displayStyle]
+$addCollapsible[configG;configDept]
+$addCollapsibleItem[displayConfigG;🗃️ Configuración general;configG;Categoria y canal de logs del departamento;no]
+$addTextDisplay[
 **📂 Categoria de este departamento:** $replaceText[$replaceText[$checkCondition[$json[categoryDept]!=];true;<#$json[categoryDept]>;-1];false;❌;-1]
-**✉️ Canal de logs de este departamento:** $replaceText[$replaceText[$checkCondition[$json[channelLogsDept]!=];true;<#$json[channelLogsDept]>;-1];false;❌;-1]
-
+**✉️ Canal de logs de este departamento:** $replaceText[$replaceText[$checkCondition[$json[channelLogsDept]!=];true;<#$json[channelLogsDept]>;-1];false;❌;-1];displayConfigG]
+$addCollapsible[functionsFeatures;configDept]
+$addCollapsibleItem[displayFunctionsFeatures;⚙️ Funciones adicionales;functionsFeatures;Roles permitidos, formulario;no]
+$addTextDisplay[
 **🔧 ¿Roles permitidos?:** $replaceText[$replaceText[$checkCondition[$jsonArrayCount[allowedRole]>0];true;✅ ($jsonArrayCount[allowedRole]);-1];false;❌;-1]
-**📚 ¿Preguntas al abrir ticket?:** $replaceText[$replaceText[$checkCondition[$jsonArrayCount[formQuestionD]>0];true;✅ ($jsonArrayCount[formQuestionD]);-1];false;❌;-1];configDept]
+**📚 ¿Preguntas al abrir ticket?:** $replaceText[$replaceText[$checkCondition[$jsonArrayCount[formQuestionD]>0];true;✅ ($jsonArrayCount[formQuestionD]);-1];false;❌;-1];displayFunctionsFeatures]
 $addSeparator[true;small;configDept]
 $addActionRow[actionMenu;configDept]
 $addStringSelect[tkmConfig-bytico.oficial-menuConfigDept-$var[idSystemOwner]-$var[idDept]-$authorID;⚙️ Configura este departamento;1;1;;actionMenu]
