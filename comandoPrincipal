@@ -1,4 +1,6 @@
 $nomention
+
+
 $c[============================]
 $c[PREFIJOS PERSONALIZABLES]
 $c[============================]
@@ -67,7 +69,7 @@ $c[============================]
 
 
 $if[$message[1]!=$var[prefix_ticketConfig]]
-$if[$checkContains[$message[1];$var[prefix_stats];$var[prefix_stastsStaff];$var[prefix_ticketPanel]]==true]
+$if[$checkContains[$message[1];$var[prefix_stats];$var[prefix_statsStaff];$var[prefix_ticketPanel]]==true]
 
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
@@ -88,7 +90,7 @@ $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
 $var[roleStaff;$replaceText[$replaceText[$replaceText[$replaceText[$json[roleStaff];";;-1];[;;-1];\];;-1];,;\;;-1]]
 
 $try
-$var[isStaff;$hasAnyRole[$guildID;$authorID;$unescape[$var[isStaff]]]]
+$var[isStaff;$hasAnyRole[$guildID;$authorID;$unescape[$var[roleStaff]]]]
 $catch
 $addContainer[error;ff0000]
 $addTextDisplay[❌ Por seguridad un administrador debe de configurar primero roles de staff]
@@ -98,7 +100,10 @@ $endtry
 $onlyIf[$var[isStaff]==true;]
 
 $endif
+$else
+$onlyAdmin[]
 $endif
+
 
 $c[============================]
 $c[PANTALLA DE SISTEMAS ACTIVOS, CREAR SISTEMA, BORRAR SISTEMA]
@@ -137,10 +142,12 @@ $addTextDisplay[**Sistemas de tickets del servidor: $var[systemsCount]/5**;tmV1A
 
 $addTextDisplay[$trimSpace[$var[systems]];tmV1AdmSystems-createTicket]
 $addSeparator[true;small;tmV1AdmSystems-createTicket]
+$addTextDisplay[-# **Documentación:** [TicketsManager\](https://github.com/TicoOficial/TicketsManager);tmV1AdmSystems-createTicket]
+$addSeparator[true;small;tmV1AdmSystems-createTicket]
 
 $if[$var[systemsCount]>0]
 $addActionRow[tmV1AdmSystems-configSystemTicket;tmV1AdmSystems-createTicket]
-$addStringSelect[tmV1AdmSystems-menuConfigSystemTicket-$authorID;⚙️ Configurar Sistema de ticket;0;1;;tmV1AdmSystems-configSystemTicket]
+$addStringSelect[tmV1AdmSystems-menuConfigSystemTicket-$authorID;⚙️ Configurar Sistema de ticket;1;1;;tmV1AdmSystems-configSystemTicket]
 
 $var[tico;0]
 $eval[$repeatMessage[$var[systemsCount];
@@ -160,8 +167,8 @@ $$c[]var[tico\;$$c[]sum[$$c[]var[tico\]\;1\]\]
 $endif
 
 $addActionRow[tmV1AdmSystems-actionCreateTicket;tmV1AdmSystems-createTicket]
-$addButtonCV2[tmV1AdmSystems-btnCreateSystemTicket-$authorID;Crear nuevo sistema;secondary;$if[$var[systemsCount]>4]true$elsefalse$endif;; tmV1AdmSystems-actionCreateTicket]
-$addButtonCV2[tmV1AdmSystems-btnDeleteSystemTicket-$authorID;Eliminar Sistema;danger;$if[$var[systemsCount]<1]true$elsefalse$endif;; tmV1AdmSystems-actionCreateTicket]
+$addButtonCV2[tmV1AdmSystems-btnCreateSystemTicket-$authorID;Crear nuevo sistema;secondary;$if[$var[systemsCount]>4]true$elsefalse$endif;;tmV1AdmSystems-actionCreateTicket]
+$addButtonCV2[tmV1AdmSystems-btnDeleteSystemTicket-$authorID;Eliminar Sistema;danger;$if[$var[systemsCount]<1]true$elsefalse$endif;;tmV1AdmSystems-actionCreateTicket]
 
 
 $c[============================]
@@ -229,9 +236,9 @@ $endif
 $addContainer[stats;6e00ff]
 $addTextDisplay[## 🌟 Estadisticas de atención;stats]
 $addTextDisplay[
-**Buena:** $progressBar[$json[reviewAttention;good];$json[reviewAttention;total];10;🟨;⬛] `$calculate[($json[reviewAttention;good]/$json[reviewAttention;total])*100]%`
-**Regular:** $progressBar[$json[reviewAttention;regular];$json[reviewAttention;total];10;🟦;⬛] `$calculate[($json[reviewAttention;regular]/$json[reviewAttention;total])*100]%`
-**Mala:** $progressBar[$json[reviewAttention;bad];$json[reviewAttention;total];10;🟥;⬛] `$calculate[($json[reviewAttention;bad]/$json[reviewAttention;total])*100]%`
+**Buena:** $progressBar[$json[reviewAttention;good];$replaceText[$replaceText[$checkCondition[$json[reviewAttention;total]>0];true;$json[reviewAttention;total];-1];false;1;-1];10;🟨;⬛] `$replaceText[$replaceText[$checkCondition[$calculate[($json[reviewAttention;good]/$json[reviewAttention;total])*100]>0];true;$calculate[($json[reviewAttention;good]/$json[reviewAttention;total])*100];-1];false;0;-1]%`
+**Regular:** $progressBar[$json[reviewAttention;regular];$replaceText[$replaceText[$checkCondition[$json[reviewAttention;total]>0];true;$json[reviewAttention;total];-1];false;1;-1];10;🟦;⬛] `$replaceText[$replaceText[$checkCondition[$calculate[($json[reviewAttention;regular]/$json[reviewAttention;total])*100]>0];true;$calculate[($json[reviewAttention;regular]/$json[reviewAttention;total])*100];-1];false;0;-1]%`
+**Mala:** $progressBar[$json[reviewAttention;bad];$replaceText[$replaceText[$checkCondition[$json[reviewAttention;total]>0];true;$json[reviewAttention;total];-1];false;1;-1];10;🟥;⬛] `$replaceText[$replaceText[$checkCondition[$calculate[($json[reviewAttention;bad]/$json[reviewAttention;total])*100]>0];true;$calculate[($json[reviewAttention;bad]/$json[reviewAttention;total])*100];-1];false;0;-1]%`
 ;stats]
 
 $elseif[$message[1]==$var[prefix_statsStaff]]
@@ -249,9 +256,9 @@ $addTextDisplay[## 🌟 Estadisticas de atención
 
 **👔 Staff:** <@$mentioned[1]>;stats]
 $addTextDisplay[
-**Buena:** $progressBar[$json[reviewAttention;good];$json[reviewAttention;total];10;🟨;⬛] `$calculate[($json[reviewAttention;good]/$json[reviewAttention;total])*100]%`
-**Regular:** $progressBar[$json[reviewAttention;regular];$json[reviewAttention;total];10;🟦;⬛] `$calculate[($json[reviewAttention;regular]/$json[reviewAttention;total])*100]%`
-**Mala:** $progressBar[$json[reviewAttention;bad];$json[reviewAttention;total];10;🟥;⬛] `$calculate[($json[reviewAttention;bad]/$json[reviewAttention;total])*100]%`
+**Buena:** $progressBar[$json[reviewAttention;good];$replaceText[$replaceText[$checkCondition[$json[reviewAttention;total]>0];true;$json[reviewAttention;total];-1];false;1;-1];10;🟨;⬛] `$replaceText[$replaceText[$checkCondition[$calculate[($json[reviewAttention;good]/$json[reviewAttention;total])*100]>0];true;$calculate[($json[reviewAttention;good]/$json[reviewAttention;total])*100];-1];false;0;-1]%`
+**Regular:** $progressBar[$json[reviewAttention;regular];$replaceText[$replaceText[$checkCondition[$json[reviewAttention;total]>0];true;$json[reviewAttention;total];-1];false;1;-1];10;🟦;⬛] `$replaceText[$replaceText[$checkCondition[$calculate[($json[reviewAttention;regular]/$json[reviewAttention;total])*100]>0];true;$calculate[($json[reviewAttention;regular]/$json[reviewAttention;total])*100];-1];false;0;-1]%`
+**Mala:** $progressBar[$json[reviewAttention;bad];$replaceText[$replaceText[$checkCondition[$json[reviewAttention;total]>0];true;$json[reviewAttention;total];-1];false;1;-1];10;🟥;⬛] `$replaceText[$replaceText[$checkCondition[$calculate[($json[reviewAttention;bad]/$json[reviewAttention;total])*100]>0];true;$calculate[($json[reviewAttention;bad]/$json[reviewAttention;total])*100];-1];false;0;-1]%`
 ;stats]
 
 
