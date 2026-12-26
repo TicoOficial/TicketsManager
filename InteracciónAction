@@ -53,10 +53,9 @@ $c[VERIFICAR SI ES STAFF]
 $c[============================]
 
 
-$if[$and[$var[action]!=newTicket;$var[action]!=questions;$checkContains[$var[action];blocked;unBlocked]==false]==true]
-$jsonParse[$getChannelVar[ticketsManagerBytico.oficial;$channelID]]
+$if[$and[$var[action]!=newTicket;$var[action]!=questions]==true]
 
-$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[systemId]]]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idSystem]]]
 
 $var[idPreferences;$json[preferences]]
 
@@ -73,7 +72,7 @@ $endif
 
 
 $c[============================]
-$c[COMPROBAR SI PUEDE CERRAR TICKET, REABRIR Y ELIMINAR, AGREGAR USUARIOS, REMOVER USUARIOS Y MODIFICAR NOMBRE TICKET]
+$c[COMPROBAR SI PUEDE CERRAR TICKET, REABRIR Y ELIMINAR, AGREGAR USUARIOS, REMOVER USUARIOS Y MODIFICAR NOMBRE TICKET, BLOQUEAR/DESBLOQUEAR USUARIOS]
 $c[============================]
 
 
@@ -81,7 +80,7 @@ $if[$or[$var[action]==reasonClosedTicket;$var[action]==reopenTicket;$var[action]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idPreferences]]]
 
 $onlyIf[$or[$json[canClosedTicket]==all;$var[isStaff]==true]==true;]
-$elseif[$or[$var[action]==modalAddUser;$var[action]==modalRemoveUser;$var[action]==changeNameTicketModal]==true]
+$elseif[$or[$var[action]==modalAddUser;$var[action]==modalRemoveUser;$var[action]==changeNameTicketModal;$var[action]==blockedModal;$var[action]==unBlockedModal]==true]
 
 $onlyIf[$var[isStaff]==true;]
 $endif
@@ -337,8 +336,8 @@ $var[allowedRole;$replaceText[$replaceText[$replaceText[$replaceText[$json[allow
 $if[$var[allowedRole]!=]
 $if[$hasAnyRole[$guildID;$authorID;$unescape[$var[allowedRole]]]==false]
 $addContainer[denied;ff0000]
-$addTextDisplay[## ❌ Sin permiso;denied]
-$addTextDisplay[Para abrir ticket en este panel necesitas tener uno de estos roles:
+$addTextDisplay[## ❌ Departamento restringido;denied]
+$addTextDisplay[Para abrir ticket en este departamento necesitas tener uno de estos roles:
 <@&$replaceText[$var[allowedRole];\;;><@&;-1]>
 ;denied]
 $stop
@@ -361,8 +360,15 @@ $jsonSetString[$var[idDept];0]
 $json[$var[idDept]]]
 $endif
 
-$if[$var[ticketsCountSystem]>=$var[limitServer]]
-
+$if[$and[$json[$var[idDept]]>=$var[limitDept];$json[ticketsCount]<$var[limitUser];$var[ticketsCountSystem]<$var[limitServer]]==true]
+$addContainer[max;ff0000]
+$addTextDisplay[❌ Alcanzaste el máximo de tickets abiertos en este departamento;max]
+$stop
+$elseif[$and[$json[ticketsCount]>=$var[limitUser];$var[ticketsCountSystem]<$var[limitServer]]==true]
+$addContainer[max;ff0000]
+$addTextDisplay[❌ Alcanzaste el máximo de tickets abiertos;max]
+$stop
+$elseif[$var[ticketsCountSystem]>=$var[limitServer]]
 $jsonParse[$var[dataSystem]]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[preferences]]]
 
@@ -383,18 +389,9 @@ $else
 $responseMode[reply]
 $ephemeral
 $addContainer[max;ff0000]
-$addTextDisplay[❌ Maximo de tickets en el servidor alcanzado;max]
+$addTextDisplay[❌ Máximo de tickets en el servidor alcanzado;max]
 $stop
 $endif
-
-$elseif[$json[ticketsCount]>=$var[limitUser]]
-$addContainer[max;ff0000]
-$addTextDisplay[❌ Alcanzaste el maximo de tickets abiertos;max]
-$stop
-$elseif[$json[$var[idDept]]>=$var[limitDept]]
-$addContainer[max;ff0000]
-$addTextDisplay[❌ Alcanzaste el maximo de tickets abiertos en este dept;max]
-$stop
 $endif
 
 $jsonParse[$var[dataDept]]
@@ -483,8 +480,10 @@ $jsonSetJSON[ticketCola;{"deptId":"$var[idDept]","question1":{"name":"$var[quest
 $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$authorID;$var[idSystem]]
 
 $addContainer[stCola;00ff00]
-$addTextDisplay[✅ Máximo de tickets abiertos alcanzado, pero tu ticket fué añadido en la cola. Está en la posicón **#$var[findIndex]**
--# Se abrira automaticamente cuando sea posible;stCola]
+$addTextDisplay[✅ Máximo de tickets abiertos alcanzado en el servidor.
+
+Tu ticket fué añadido en la cola. Estas en la posicón **#$var[findIndex]**
+-# Se abrira automáticamente cuando sea posible;stCola]
 $else
 $addContainer[stCola;ff0000]
 $addTextDisplay[❌ Ya estas en cola, tu posición es **#$calculate[$var[findIndex]+1]**;stCola]
@@ -531,7 +530,7 @@ $var[msBColor;$json[msBTicket;color]]
 $var[msBText;$json[msBTicket;text]]
 
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[configG]]]
-$var[staffRole;$trimSpace[$replaceText[$replaceText[$replaceText[$json[roleStaff];[;<@;-1];\];>;-1];, ;><@;-1]]]
+$var[staffRole;$trimSpace[$replaceText[$replaceText[$replaceText[$json[roleStaff];[;<@&;-1];\];>;-1];, ;><@&;-1]]]
 
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idDept]]]
 $if[$json[categoryDept]!=]
@@ -639,7 +638,7 @@ $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[preferences]]]
 $onlyIf[$json[reclaimTicket]==on;]
 $jsonParse[$var[dataSystem]]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
-$var[staffRole;$trimSpace[$replaceText[$replaceText[$replaceText[$json[roleStaff];[;<@;-1];\];>;-1];, ;><@;-1]]]
+$var[staffRole;$trimSpace[$replaceText[$replaceText[$replaceText[$json[roleStaff];[;<@&;-1];\];>;-1];, ;><@&;-1]]]
 $jsonParse[$var[dataChannel]]
 $if[$json[staff]==none]
 $jsonSetString[staff;$authorID]
@@ -973,7 +972,7 @@ $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idSystem]]
 $responseMode[reply]
 $ephemeral
 $addContainer[blockedUser;00ff00]
-$addTextDisplay[🚫 Usuario <@$var[userId]> bloqueado correctamente;blockedUser]
+$addTextDisplay[✅ Usuario <@$var[userId]> **bloqueado** correctamente;blockedUser]
 $try
 $sendEmbedMessage[$var[idChannelLogs];;;;## 🚫 Usuario bloqueado
 **Usuario ID:** $var[userId]
@@ -1046,7 +1045,7 @@ $setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;$var[idSystem]]
 $responseMode[reply]
 $ephemeral
 $addContainer[unBlockedUser;00ff00]
-$addTextDisplay[🚫 Usuario <@$var[userId]> desbloqueado correctamente;unBlockedUser]
+$addTextDisplay[✅ Usuario <@$var[userId]> **desbloqueado** correctamente;unBlockedUser]
 $try
 $sendEmbedMessage[$var[idChannelLogs];;;;## 🚫 Usuario desbloqueado
 **Usuario ID:** $var[userId]
