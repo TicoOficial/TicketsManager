@@ -14,17 +14,23 @@ $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idDept]]]
 $responseMode[edit]
 $addContainer[configDept;6e00ff]
 $addTextDisplay[## 🏷️ Configurar departamento de ticket;configDept]
-$addTextDisplay[Configura a tu gusto este departamento
-
+$addTextDisplay[Configura a tu gusto este departamento;configDept]
+$addCollapsible[style;configDept]
+$addCollapsibleItem[displayStyle;🔖 Estilo;style;Icono, nombre, descripción;no]
+$addTextDisplay[
 **🏷️ Icono del departamento:** $json[deptIcon]
 **✏️ Nombre del departamento:** $json[deptName]
-**📝 Descripción del departamento:** $json[deptDescription]
-
+**📝 Descripción del departamento:** $json[deptDescription];displayStyle]
+$addCollapsible[configG;configDept]
+$addCollapsibleItem[displayConfigG;🗃️ Configuración general;configG;Categoria y canal de logs del departamento;no]
+$addTextDisplay[
 **📂 Categoria de este departamento:** $replaceText[$replaceText[$checkCondition[$json[categoryDept]!=];true;<#$json[categoryDept]>;-1];false;❌;-1]
-**✉️ Canal de logs de este departamento:** $replaceText[$replaceText[$checkCondition[$json[channelLogsDept]!=];true;<#$json[channelLogsDept]>;-1];false;❌;-1]
-
+**✉️ Canal de logs de este departamento:** $replaceText[$replaceText[$checkCondition[$json[channelLogsDept]!=];true;<#$json[channelLogsDept]>;-1];false;❌;-1];displayConfigG]
+$addCollapsible[functionsFeatures;configDept]
+$addCollapsibleItem[displayFunctionsFeatures;⚙️ Funciones adicionales;functionsFeatures;Roles permitidos, formulario;no]
+$addTextDisplay[
 **🔧 ¿Roles permitidos?:** $replaceText[$replaceText[$checkCondition[$jsonArrayCount[allowedRole]>0];true;✅ ($jsonArrayCount[allowedRole]);-1];false;❌;-1]
-**📚 ¿Preguntas al abrir ticket?:** $replaceText[$replaceText[$checkCondition[$jsonArrayCount[formQuestionD]>0];true;✅ ($jsonArrayCount[formQuestionD]);-1];false;❌;-1];configDept]
+**📚 ¿Preguntas al abrir ticket?:** $replaceText[$replaceText[$checkCondition[$jsonArrayCount[formQuestionD]>0];true;✅ ($jsonArrayCount[formQuestionD]);-1];false;❌;-1];displayFunctionsFeatures]
 $addSeparator[true;small;configDept]
 $addActionRow[actionMenu;configDept]
 $addStringSelect[tkmConfig-bytico.oficial-menuConfigDept-$var[idSystem]-$var[idDept]-$authorID;⚙️ Configura este departamento;1;1;;actionMenu]
@@ -56,7 +62,7 @@ $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idDept]]]
 $var[option;$message]
 $if[$var[option]==deptStyle]
 $addTextDisplay[**🏷️ Configurando estilo visual del departamento**]
-$addTextInput[deptIcon;short;$json[deptIcon] Icono del dept;1;30;no;$json[deptIcon];Ejemplo: $json[deptIcon];]
+$addTextInput[deptIcon;short;ℹ️ Icono del dept;1;100;no;$json[deptIcon];Ejemplo: $json[deptIcon];]
 $addTextInput[deptName;short;🪪 Nombre del dept;1;100;no;$json[deptName];Ejemplo: Soporte;]
 $addTextInput[deptDescription;paragraph;📝 Descripción del dept;1;100;no;$json[deptDescription];Ejemplo: Abre ticket acá para solcitar ayuda;]
 $elseif[$var[option]==deptConfig]
@@ -64,13 +70,14 @@ $addTextDisplay[**🗃️ Configurando categoría y canal de logs de este depart
 $addLabel[labelCategory;📂 Selecciona una categoría;💡: Los tickets de este dept, se abrirán en esta categoría]
 $addChannelSelect[menuCategory;Categorias del servidor;0;1;no;labelCategory;category]
 $addLabel[labelChannelLogs;✉️ Selecciona un canal;💡: Los logs de este dept se enviará en este canal]
-$addChannelSelect[menuChannelLogs;Categorias del servidor;0;1;no;labelChannelLogs;text]
+$addChannelSelect[menuChannelLogs;Canales del servidor;0;1;no;labelChannelLogs;text]
 
 $elseif[$var[option]==deptMsgB]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idDept]]]
-$addTextDisplay[**👋 Configurando mensaje de bienvenida del panel de ticket**]
-$addTextInput[text;paragraph;Descripción;1;1000;no;$json[msgB;text];Ejemplo: {owner_ticket.mention} En breve el staff te atendera {staff.mention};]
-$addTextInput[color;short;Color del embed;6;6;no;$json[msgB;color];Ejemplo: 6e00ff;]
+$addTextDisplay[**👋 Configurando mensaje de bienvenida del departamento**]
+$addTextInput[text;paragraph;Texto del mensaje;1;1000;no;$json[msgB;text];Ejemplo: {owner_ticket.mention} En breve el staff te atendera {staff.mention};]
+$addLabel[labelColor;Color del mensaje;]
+$addColorPicker[color;labelColor;no;$json[msgB;color]]
 
 $elseif[$var[option]==deptAllowedRole]
 $addTextDisplay[**🔧 Configurando roles que podrán que solo podrán abrir ticket en este panel**]
@@ -137,9 +144,23 @@ $responseMode[reply]
 
 $if[$checkContains[$var[configOption];configdept]==true]
 $var[idDeptSystem;$splitText[5]]
-$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$splitText[5]]]
+$var[dataDept;$getUserVar[ticketsManagerBytico.oficial;$botID;$var[idDeptSystem]]]
+$jsonParse[$var[dataDept]]
 
 $if[$var[configOption]==configdeptStyle]
+
+$try
+$async[reaction]
+$addReactions[$input[deptIcon]]
+$endasync
+$await[reaction]
+$clearReactions[$channelID;$messageID;!all]
+$catch
+$ephemeral
+$addContainer[error;ff0000]
+$addTextDisplay[❌ El Icono tiene que ser un emoji;error]
+$stop
+$endtry
 
 $jsonSetString[deptIcon;$replaceText[$replaceText[$checkCondition[$input[deptIcon]!=];true;$input[deptIcon];-1];false;$json[deptIcon];-1]]
 
@@ -150,11 +171,27 @@ $addContainer[success;00ff00]
 $addTextDisplay[🏷️ Estilo del departamento configurado correctamente;success]
 
 $elseif[$var[configOption]==configdeptConfig]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$splitText[4]]]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
+$var[roleStaff;$trimSpace[$replaceText[$replaceText[$json[roleStaff];[;;-1];\];;-1]]]
+
+$jsonParse[$var[dataDept]]
 
 $var[idCategoryDept;$inputValues[menuCategory;,]]
 $var[idChannelLogsDept;$inputValues[menuChannelLogs;,]]
 
-$jsonSetString[categoryDept;$replaceText[$replaceText[$checkCondition[$var[idCategoryDept]!=];true;$var[idCategoryDept];-1];false;$json[categoryDept];-1]]
+$if[$var[idCategoryDept]!=]
+$jsonSetString[categoryDept;$var[idCategoryDept]]
+
+$editChannelPerms[$var[idCategoryDept];$guildID;+attachfiles;+readmessagehistory;+sendmessages;-readmessages]
+
+$textSplit[$var[roleStaff];, ]
+$var[tico;1]
+$eval[$repeatMessage[$getTextSplitLength;
+$$c[]editChannelPerms[$$c[]var[idCategoryDept\]\;$$c[]splitText[$$c[]var[tico\]\]\;+readmessages\]
+$$c[]var[tico\;$$c[]sum[$$c[]var[tico\]\;1\]\]
+]]
+$endif
 
 $jsonSetString[channelLogsDept;$replaceText[$replaceText[$checkCondition[$var[idChannelLogsDept]!=];true;$var[idChannelLogsDept];-1];false;$json[channelLogsDept];-1]]
 $addContainer[success;00ff00]
