@@ -1,5 +1,5 @@
 $nomention
-$c[Prefix: coloca el prefijo de tu bot]
+
 
 $c[============================]
 $c[PREFIJOS PERSONALIZABLES]
@@ -93,7 +93,7 @@ $try
 $var[isStaff;$hasAnyRole[$guildID;$authorID;$unescape[$var[roleStaff]]]]
 $catch
 $addContainer[error;ff0000]
-$addTextDisplay[❌ Por seguridad un administrador debe de configurar primero roles de staff]
+$addTextDisplay[❌ Por seguridad un administrador debe de configurar primero roles de staff;error]
 $stop
 $endtry
 
