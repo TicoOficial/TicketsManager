@@ -1,6 +1,6 @@
 # Tickets Manager
 
-Sistema avanzado de tickets para BDFD construido sobre **Componentes V2**, con soporte para múltiples paneles/sistemas independientes, departamentos personalizables, formularios, transcripciones, bloqueo de usuarios y cola automática.
+Sistema avanzado de tickets para Discord construido sobre **Componentes V2**, con soporte para múltiples paneles/sistemas independientes, departamentos personalizables, formularios, transcripciones, bloqueo de usuarios y cola automática.
 
 ## Índice
 
@@ -38,7 +38,8 @@ Sistema avanzado de tickets para BDFD construido sobre **Componentes V2**, con s
   - [4.2 Etiquetas en el nombre de los tickets](#42--etiquetas-en-el-nombre-de-los-tickets)
   - [4.3 Etiquetas de formulario](#43--etiquetas-de-formulario)
 - [5.0 Importante](#50--importante)
-- [6.0 Créditos](#60--créditos)
+- [6.0 Soporte](#60--soporte)
+- [7.0 Créditos](#70--créditos)
 
 ---
 
@@ -230,9 +231,16 @@ Permiten inyectar las preguntas y respuestas del formulario dentro del mensaje d
 
 ## 5.0 ⚠️ IMPORTANTE
 
-Cualquier modificación realizada al código, variables, estructura o configuración interna del sistema hará que **pierdas automáticamente el derecho a recibir soporte técnico**.
+Cualquier modificación realizada al código, variables, estructura o configuración interna del sistema hará que **pierdas automáticamente el derecho a recibir soporte técnico**. Si necesitas cambios o funciones extra, consúltalo antes de editar el proyecto.
 
-## 6.0 🙌 Créditos
+## 6.0 💬 Soporte
+
+Si necesitas ayuda con el sistema o con BDFD en general, puedes unirte a cualquiera de los siguientes servidores de Discord:
+
+- **Servidor Oficial (TicoBDFD | Soporte):** https://discord.gg/YyAKWUXKtH
+- **Servidor The BDS World (soporte para BDFD):** https://discord.gg/xxAuBcRDy6
+
+## 7.0 🙌 Créditos
 
 - **Desarrollador:** [Tico#](https://discord.com/users/635160512832733185)
 - **API (Transcripción):** [Edgajuman (Akiomae)](https://discord.com/users/836623013641191464)
