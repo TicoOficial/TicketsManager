@@ -52,6 +52,18 @@ Para poner en marcha todo el sistema únicamente necesitas crear **una variable*
 
 El sistema se encarga automáticamente de todo lo demás 😉.
 
+### Comandos principales
+
+| Comando | Descripción |
+| :--- | :--- |
+| `<prefixDeTuBot>ticket-config` | Abre el menú principal para empezar a configurar los sistemas de tickets |
+| `<prefixDeTuBot>ticket-panel` | Activa / publica el panel de tickets |
+| `<prefixDeTuBot>ticket-stats` | Muestra las estadísticas de atención de tickets del sistema |
+| `<prefixDeTuBot>ticket-staff` | Muestra las estadísticas de atención de un miembro del staff |
+| `<prefixDeTuBot>ticket-blocked` | Permite bloquear o desbloquear usuarios del sistema de tickets |
+
+> **Nota:** Estos subprefijos (`ticket-config`, `ticket-panel`, `ticket-stats`, `ticket-staff` y `ticket-blocked`) se pueden editar fácilmente en el código.
+
 ---
 
 ## 1.0 📍 Múltiples sistemas de tickets
