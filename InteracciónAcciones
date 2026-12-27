@@ -1,5 +1,4 @@
 $nomention
-$c[PREFIX: $onInteractionPrefix[tmAction]]
 $responseMode[reply]
 $textSplit[$customID;-]
 $var[action;$splitText[2]]
@@ -801,15 +800,21 @@ $var[owner;$json[owner]]
 $if[$jsonExists[users]==false]
 $jsonArray[users]
 $endif
+$responseMode[reply]
+$if[$jsonArrayIndex[users;$var[userId]]>=0]
+$ephemeral
+$addContainer[error;ff0000]
+$addTextDisplay[El usuario <@$var[userId]> ya está en el ticket;error]
+$stop
+$endif
 
 $jsonArrayAppend[users;systembyticooficial]
 $jsonSetString[users;$sub[$jsonArrayCount[users];1];$var[userId]]
 $setChannelVar[ticketsManagerBytico.oficial;$jsonStringify;$channelID]
 
 $editChannelPerms[$channelID;$var[userId];+readmessages]
-$responseMode[reply]
 $addContainer[addUser;00ff00]
-$addTextDisplay[Usuario <$var[userId]> agregado al ticket correctamente;addUser]
+$addTextDisplay[Usuario <@$var[userId]> agregado al ticket correctamente;addUser]
 $try
 $sendEmbedMessage[$var[idChannelLogs];;;;## ➕ Usuario agregado al ticket
 **Ticket ID:** $channelID
@@ -845,7 +850,7 @@ $addStringSelect[userId;Usuarios agregados;1;1;false;labelUserId]
 
 $var[tico;0]
 $eval[$repeatMessage[$jsonArrayCount[users];
-$$c[]addStringSelectOption[$$c[]username[$$c[]json[users\;$$c[]var[tico\]\]\]\;$$c[]var[userId\]-$$c[]var[tico\]\;Toca para remover este usuario del ticket\;👤\;\;userId\]
+$$c[]addStringSelectOption[$$c[]username[$$c[]json[users\;$$c[]var[tico\]\]\]\;$$c[]json[users\;$$c[]var[tico\]\]-$$c[]var[tico\]\;Toca para remover este usuario del ticket\;👤\;\;userId\]
 $$c[]var[tico\;$$c[]sum[$$c[]var[tico\]\;1\]\]
 ]]
 $else
@@ -872,7 +877,7 @@ $setChannelVar[ticketsManagerBytico.oficial;$jsonStringify;$channelID]
 $editChannelPerms[$channelID;$var[userId];-readmessages]
 $responseMode[reply]
 $addContainer[addUser;00ff00]
-$addTextDisplay[Usuario <$var[userId]> removido ticket correctamente;addUser]
+$addTextDisplay[Usuario <@$var[userId]> removido ticket correctamente;addUser]
 $try
 $sendEmbedMessage[$var[idChannelLogs];;;;## ➖ Usuario removido del ticket
 **Ticket ID:** $channelID
@@ -1098,7 +1103,7 @@ $endif
 $if[$var[deleteChannel]==true]
 $defer
 $addContainer[deleteChannel;6e00ff]
-$addTextDisplay[🗑️ El canal será eliminado <t:$calculate[$getTimestamp+5]:R>;deleteChannel]
+$addTextDisplay[🗑️ El ticket será eliminado <t:$calculate[$getTimestamp+10]:R>;deleteChannel]
 $sendComponents[$channelID]
 $async[deleteChannel]
 $replyIn[5s]
