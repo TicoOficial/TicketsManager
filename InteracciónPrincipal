@@ -1,5 +1,4 @@
 $nomention
-$c[PREFIX: $onInteractionPrefix[tmV1AdmSystems]]
 $onlyIf[$checkContains[$customID;$authorID]==true;]
 $textSplit[$customID;-]
 $if[$splitText[2]==btnCreateSystemTicket]
@@ -471,7 +470,7 @@ $addTextDisplay[
 **🆔 ID:** `$var[idVisual]`
 **✏️ Nombre:** $var[systemName];tkmConfig-display]
 $addCollapsible[configG;tkmConfig-display]
-$addCollapsibleItem[displayConfigG;🗃️ Configuración general;configG;Categoria, canal de logs, roles admin y staff;no]
+$addCollapsibleItem[displayConfigG;🗃️ Configuración general;configG;Categoria, canal de logs, nombre de tickets, roles admin y staff;no]
 $addTextDisplay[
 **📂 Categoria global:** $var[category]
 **✉️ Canal de logs global:** $var[channelLog]
@@ -548,7 +547,8 @@ $if[$message==msgPanel]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
 $addTextDisplay[**🗒️ Mensaje a mostrar cuando se active el sistema**]
 $addTextInput[text;paragraph;Texto del panel;4;500;no;$json[msgPanel;text];Ejm: Selecciona que ticket deseas abrir;]
-$addTextInput[color;short;Color;6;6;no;$json[msgPanel;color];6e00ff;]
+$addLabel[labelColor;Color del mensaje;]
+$addColorPicker[color;labelColor;no;$json[msgPanel;color]]
 $addTextInput[textMenu;short;Texto en el menú;1;50;no;$json[msgPanel;textMenu];Ejm: ✉️ Abrir ticket;💡: Es el texto que aparece para abrir el menú de opciones de tickets]
 $elseif[$message==transcription]
 $addTextDisplay[**📖 Configurando las transcripciones**]
@@ -584,7 +584,7 @@ $addStringSelect[tkmConfig-menuRoleAdminRemove;Remover un rol de admin;;;
 ;tkmConfig-labelRoleAdminRemove]
 
 $var[tico;0]
-$eval[$repeatMessage[$jsonArrayCount[roleStaff];
+$eval[$repeatMessage[$jsonArrayCount[roleAdmin];
 $$c[]addStringSelectOption[$$c[]roleName[$$c[]json[roleAdmin\;$$c[]var[tico\]\]\]\;$$c[]json[roleAdmin\;$$c[]var[tico\]\]\;\;\;\;tkmConfig-menuRoleAdminRemove\]
 
 $$c[]var[tico\;$$c[]sum[$$c[]var[tico\]\;1\]\]
@@ -693,7 +693,7 @@ $addCheckbox[deleteQuestion;false;labelDeleteQuestion]
 
 $elseif[$message==newDept]
 $addTextDisplay[**🏷️ Creando un nuevo departamento**]
-$addTextInput[deptIcon;short;💡 Coloca el icono del dept;0;100;yes;; Ejemplo: 🆘;]
+$addTextInput[deptIcon;short;💡 Coloca el emoji del dept;0;100;yes;; Ejemplo: 🆘;]
 $addTextInput[deptName;short;✏️ Coloca el nombre del dept;3;100;yes;; Ejemplo: Soporte;]
 $addTextInput[deptDescription;paragraph;📝 Descripción del dept;3;100;no;; Ejemplo: Abre ticket acá para ayudarte;]
 
