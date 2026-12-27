@@ -289,3 +289,4 @@ $addActionRow[blockedPanel;blockedUsers]
 $addButtonCV2[tmAction-blockedModal-bytico.oficial-$var[idSystem];Bloquear usuario;secondary;false;🚫;blockedPanel]
 $addButtonCV2[tmAction-unBlockedModal-bytico.oficial-$var[idSystem];Desbloquear usuario;secondary;false;⛔;blockedPanel]
 
+$endif $c[FIN IF $message[1]==$var[prefix_ticketConfig]]
