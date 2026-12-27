@@ -1,6 +1,9 @@
 $nomention
 $c[PREFIX: Prefijo de tu bot]
 
+$nomention
+
+
 $c[============================]
 $c[PREFIJOS PERSONALIZABLES]
 $c[============================]
@@ -27,6 +30,13 @@ $addContainer[error;ff0000]
 $addTextDisplay[## ❌ Formato no válido
 **Usa:**
 `$commandTrigger$message[1] <idSistema/nombreSistema>`;error]
+$stop
+$endif
+$if[$and[$message[1]==$var[prefix_statsStaff];$mentioned[1]==]==true]
+$addContainer[error;ff0000]
+$addTextDisplay[## ❌ Formato no válido
+**Usa:**
+`$commandTrigger$message[1] <idSistema/nombreSistema> <@user>`;error]
 $stop
 $endif
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$getServerVar[ticketsManagerBytico.oficial;$guildID]]]
@@ -279,4 +289,3 @@ $addActionRow[blockedPanel;blockedUsers]
 $addButtonCV2[tmAction-blockedModal-bytico.oficial-$var[idSystem];Bloquear usuario;secondary;false;🚫;blockedPanel]
 $addButtonCV2[tmAction-unBlockedModal-bytico.oficial-$var[idSystem];Desbloquear usuario;secondary;false;⛔;blockedPanel]
 
-$endif $c[FIN IF $message[1]==$var[prefix_ticketConfig]]
