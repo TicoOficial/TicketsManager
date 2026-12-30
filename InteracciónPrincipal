@@ -14,6 +14,30 @@ $var[dataUpdate;true]
 $endif
 $endif
 
+
+$c[============================]
+$c[CONFIGURAR TOKEN DEL BOT]
+$c[============================]
+
+
+$if[$splitText[2]==btnTokenSystemTicket]
+$onlyIf[$botOwnerID==$authorID;]
+$newModal[tmV1AdmSystems-tokenSystemTicket-$authorID;Configurar Token]
+$addTextDisplay[**🔑 Configura el token de tu bot para activar el sistema de transcripción**]
+$addTextInput[botToken;short;Bot Token;;;yes;;KSJHHnininxs67678-skjwsn.hhHHBSWNIUnunuinuied;]
+$stop
+$elseif[$splitText[2]==tokenSystemTicket]
+$onlyIf[$botOwnerID==$authorID;]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;1000000000000000000]]
+$jsonSetString[botToken;$input[botToken]]
+$setUserVar[ticketsManagerBytico.oficial;$jsonStringify;$botID;1000000000000000000]
+$ephemeral
+$addContainer[token;00ff00]
+$addTextDisplay[✅ Token configurado correctamente;token]
+$stop
+$endif
+
+
 $c[============================]
 $c[CONTROLADOR DE IDS DINAMICOS DEL SISTEMA DE TICKETS]
 $c[============================]
@@ -219,6 +243,9 @@ $$c[]var[tico\;$$c[]sum[$$c[]var[tico\]\;1\]\]
 $addActionRow[tmV1AdmSystems-actionCreateTicket;tmV1AdmSystems-createTicket]
 $addButtonCV2[tmV1AdmSystems-btnCreateSystemTicket-$authorID;Crear nuevo sistema;secondary;$if[$var[systemsCount]>4]true$elsefalse$endif;;tmV1AdmSystems-actionCreateTicket]
 $addButtonCV2[tmV1AdmSystems-btnDeleteSystemTicket-$authorID;Eliminar Sistema;danger;false;;tmV1AdmSystems-actionCreateTicket]
+$if[$botOwnerID==$authorID]
+$addButtonCV2[tmV1AdmSystems-btnTokenSystemTicket-$authorID;Configurar token del bot;success;false;;tmV1AdmSystems-actionCreateTicket]
+$endif
 
 
 $c[============================]
@@ -428,6 +455,9 @@ $endif $c[FIN IF varSystemsCount]
 $addActionRow[tmV1AdmSystems-actionCreateTicket;tmV1AdmSystems-createTicket]
 $addButtonCV2[tmV1AdmSystems-btnCreateSystemTicket-$authorID;Crear nuevo sistema;secondary;false;; tmV1AdmSystems-actionCreateTicket]
 $addButtonCV2[tmV1AdmSystems-btnDeleteSystemTicket-$authorID;Eliminar Sistema;danger;$if[$var[systemsCount]<1]true$elsefalse$endif;; tmV1AdmSystems-actionCreateTicket]
+$if[$botOwnerID==$authorID]
+$addButtonCV2[tmV1AdmSystems-btnTokenSystemTicket-$authorID;Configurar token del bot;success;false;;tmV1AdmSystems-actionCreateTicket]
+$endif
 
 $endif $c[FIN IF PRINCIPAL]
 
@@ -552,12 +582,16 @@ $addLabel[labelColor;Color del mensaje;]
 $addColorPicker[color;labelColor;no;$json[msgPanel;color]]
 $addTextInput[textMenu;short;Texto en el menú;1;50;no;$json[msgPanel;textMenu];Ejm: ✉️ Abrir ticket;💡: Es el texto que aparece para abrir el menú de opciones de tickets]
 $elseif[$message==transcription]
+$jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;1000000000000000000]]
+$if[$json[botToken]==]
+$addTextDisplay[**⛔ Este sistema está desactivado.**]
+$stop
+$endif
 $addTextDisplay[**📖 Configurando las transcripciones**]
 $addLabel[tkmConfig-labelTranscription;📚 Activa o Desactiva transcripciones;💡: Al activar las transcripciones recuerda colocar el token del bot]
 $addStringSelect[tkmConfig-menuTranscription;Configurar transcripciones;1;1;;tkmConfig-labelTranscription]
 $addStringSelectOption[Activar transcripciones;on;Recuerda colocar el token del bot al activarlas;✅;;tkmConfig-menuTranscription]
 $addStringSelectOption[Desactivar transcripciones;off;;❌;;tkmConfig-menuTranscription]
-$addTextInput[botToken;short;🔑 Token del bot;;;no;;Kwkwksngfpqtc-gauoooVbqVBALh.MLKHhaowieh;💡: Coloca el token solo si activas las transcripciones]
 
 $elseif[$message==configG]
 $jsonParse[$getUserVar[ticketsManagerBytico.oficial;$botID;$json[configG]]]
