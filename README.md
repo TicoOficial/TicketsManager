@@ -210,7 +210,7 @@ Etiquetas dinámicas disponibles para personalizar embeds, nombres de canales y 
 | `{ticket.number}` | Número correlativo del ticket |
 | `{dept.icon}` | Icono del departamento |
 | `{dept.name}` | Nombre del departamento |
-| `{owner_ticket.name}` | Nombre del usuario que abrió el ticket |
+| `{owner_ticket.nickname}` | Nombre del usuario que abrió el ticket |
 
 ### 4.3 📌 Etiquetas de formulario
 
