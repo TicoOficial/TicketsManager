@@ -1,4 +1,5 @@
 $nomention
+$c[PREFIX: $onInteraction[tmAction] ]
 $responseMode[reply]
 $textSplit[$customID;-]
 $var[action;$splitText[2]]
